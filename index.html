@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Banger Royal 👑 – hudební turnaj</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#0a0912;--panel:#15132a;--line:#2a2644;--ln:#3b3663;--fg:#f3f0ff;--mut:#9b96b8;--vio:#a06bff;--cyan:#27e0d0;--gold:#ffc83d;--acc:var(--vio)}
+body.fin{--acc:var(--gold)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 600px at 10% -10%,#2f1a6e66,transparent),radial-gradient(900px 600px at 100% 0,#0b6a6a44,transparent),var(--bg);background-attachment:fixed;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:1020px;margin:0 auto;padding:18px 14px 50px}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,var(--vio),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+button,.btn{font:inherit;cursor:pointer;border-radius:999px;padding:9px 16px;background:#1b1834;color:var(--fg);border:1px solid var(--line);text-decoration:none;font-size:.9rem;transition:.15s}
+button:hover:not(:disabled),.btn:hover{border-color:var(--acc);box-shadow:0 0 16px -4px var(--acc)}
+button:disabled{opacity:.5;cursor:wait}
+.prim{background:linear-gradient(90deg,var(--vio),#6c8bff);border:0;font-weight:700;color:#fff}
+body.fin .prim{background:linear-gradient(90deg,var(--gold),#ff9d3d);color:#1a1200}
+.info{margin:18px 0 6px;display:flex;justify-content:space-between;color:var(--mut)}
+.info b{color:var(--acc);font-size:1.05rem}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:26px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vio),var(--cyan));transition:width .4s}
+body.fin .bar i{background:linear-gradient(90deg,var(--gold),#ff9d3d)}
+#duel{display:grid;grid-template-columns:1fr 72px 1fr;gap:14px;align-items:center;transition:opacity .18s}
+.card{--ncol:var(--vio);position:relative;isolation:isolate;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center;animation:in .5s backwards;transition:transform .15s ease-out,border-color .2s,box-shadow .2s;will-change:transform}
+.g-p{--ncol:var(--vio)}.g-h{--ncol:var(--cyan)}.g-e{--ncol:#ff5fa2}.g-r{--ncol:#ff8a3d}
+body.fin .card{--ncol:var(--gold)}
+.card.b{animation-delay:.1s}
+.card:hover{border-color:var(--ncol);box-shadow:0 0 0 1px var(--ncol),0 0 40px -6px var(--ncol),0 20px 50px -22px #000}
+.glow{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 50% 25%,var(--ncol),transparent 70%) center/cover;filter:blur(32px);opacity:.5;transform:scale(1.14);transition:opacity .5s}
+.card:hover .glow{opacity:.8}
+@keyframes in{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.vs{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.05;font-weight:900;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--vio),var(--cyan));box-shadow:0 0 0 4px #0a0912,0 0 0 6px var(--acc),0 0 34px var(--acc);animation:pulse 1.8s ease-in-out infinite;text-shadow:0 2px 8px #0006}
+body.fin .vs{background:linear-gradient(135deg,var(--gold),#ff7a3d)}
+.vs span{font-size:1.3rem;display:block}
+@keyframes pulse{50%{transform:scale(1.09)}}
+.cov{width:100%;max-width:270px;aspect-ratio:1;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,#3b2a7a,#0f5c63);display:grid;place-items:center;font-size:3rem;overflow:hidden;box-shadow:0 14px 34px -10px #000}
+.cov img{width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;font-size:.7rem;padding:2px 10px;border-radius:99px;border:1px solid var(--ncol);color:var(--ncol);margin-bottom:6px}
+h2{margin:2px 0;font-size:1.25rem}
+.card p{margin:0 0 10px;color:var(--mut)}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.na{font-size:.75rem;color:var(--mut);min-height:1em;margin-bottom:6px}
+.pick{width:100%;padding:13px;font-weight:700;font-size:1rem}
+.prg{display:none;align-items:center;gap:10px;margin:0 auto 12px;max-width:300px}
+.prg.on{display:flex}
+.eq{display:flex;align-items:flex-end;gap:3px;height:20px}
+.eq i{width:4px;background:var(--ncol,var(--gold));border-radius:2px;height:30%;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}.eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:20%}50%{height:100%}}
+.pbar{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.pbar b{display:block;height:100%;width:0;background:var(--ncol,var(--gold))}
+.prg span{font-size:.75rem;color:var(--mut);min-width:34px;text-align:right}
+.emb{margin-bottom:10px}.emb iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}.emb a{display:block;font-size:.75rem;color:var(--mut);margin-top:4px}
+.hint{text-align:center;color:var(--mut);font-size:.85rem;margin-top:22px}
+kbd{background:#1b1834;border:1px solid var(--ln);border-bottom-width:3px;border-radius:6px;padding:2px 9px;margin:0 4px;color:var(--fg)}
+/* hlasitost */
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vol{display:flex;align-items:center;gap:8px;background:#1b1834;border:1px solid var(--line);border-radius:999px;padding:2px 14px 2px 2px}
+.vol .ic{padding:7px 10px;border:0;background:transparent;font-size:1.05rem}
+.vol input{-webkit-appearance:none;appearance:none;width:96px;height:5px;border-radius:3px;outline:0;cursor:pointer;--p:70%;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--acc)}
+.vol input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+/* menu */
+.hero{text-align:center;margin:22px 0 10px}
+.hero h2{font-size:clamp(2.3rem,8vw,3.8rem);margin:6px 0;letter-spacing:3px;background:linear-gradient(90deg,var(--vio),var(--cyan),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0}
+.mh{margin:28px 0 12px;color:var(--mut);font-size:.8rem;letter-spacing:2px;text-transform:uppercase}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 8px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.sz b{font-size:2.1rem;line-height:1.1}.sz span{color:var(--mut);font-size:.82rem}.sz small{color:var(--gold);font-size:.7rem}
+.sz.on{border-color:var(--vio);box-shadow:0 0 0 1px var(--vio),0 0 30px -8px var(--vio);background:linear-gradient(160deg,#2a1d5a,var(--panel))}
+.sz.lim{opacity:.6}
+.genres{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gc{position:relative;text-align:left;padding:16px 16px 14px 54px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.gc i{position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;font-style:normal;font-size:.85rem;font-weight:900;color:#0a0912}
+.gc.on{border-color:var(--ncol);box-shadow:0 0 0 1px var(--ncol),0 0 30px -10px var(--ncol)}
+.gc.on i{background:var(--ncol);border-color:var(--ncol)}
+.gc b{font-size:1.05rem}.gc span{font-size:.8rem;color:var(--mut);line-height:1.4}.gc small{color:var(--ncol);font-size:.72rem}
+.mnote{margin:22px 0;padding:12px 16px;border-radius:14px;background:#1b1834;border:1px solid var(--line);color:var(--mut)}
+.mnote b{color:var(--fg)}.mnote.warn{border-color:var(--gold);color:var(--gold)}.mnote.warn b{color:var(--gold)}
+.go{width:100%;padding:17px;font-size:1.2rem;font-weight:800;letter-spacing:1px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#1b1834;border:1px solid var(--gold);color:var(--gold);padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.sizes{grid-template-columns:repeat(2,1fr)}.genres{grid-template-columns:1fr}.vol input{width:70px}}
+/* multiplayer */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 4px}
+.md{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.md b{font-size:1.05rem}.md span{font-size:.8rem;color:var(--mut)}
+.md.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 30px -10px var(--cyan);background:linear-gradient(160deg,#0f3a42,var(--panel))}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:700}
+.chip.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);color:var(--cyan)}
+.inp{width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:#0d0c1a;color:var(--fg);font:inherit}
+.inp:focus{outline:0;border-color:var(--cyan)}
+.inp.code{text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:800;font-size:1.1rem}
+.mpact{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.box h4{margin:0}.sm{color:var(--mut);font-size:.85rem;margin:0}
+.lcode{font-size:clamp(2.2rem,10vw,3.6rem);font-weight:900;letter-spacing:6px;margin:6px 0 10px;background:linear-gradient(90deg,var(--vio),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0 18px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;animation:in .3s backwards}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0a0912;flex:none}
+.qbox{display:flex;align-items:center;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.qbox .cov{width:150px;margin:0;flex:none}.qbox .cov.hid{animation:pulse 2s ease-in-out infinite}
+.qmid{flex:1;min-width:0}.qmid h2{font-size:1.4rem;margin:8px 0 2px}.qmid p{margin:0;color:var(--mut)}
+.eq.big{height:44px}.eq.big i{width:7px;background:var(--cyan)}
+.sec{font-size:3rem;font-weight:900;color:var(--cyan);min-width:70px;text-align:center}
+#mpt{transition:width .12s linear;background:linear-gradient(90deg,var(--cyan),var(--vio))}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:1rem}
+.opt i{font-style:normal;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;background:#241f45;flex:none}
+.opt b{display:block}.opt small{display:block;color:var(--mut)}
+.opt:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-2px)}
+.opt:disabled{opacity:1;cursor:default}
+.opt.sel{border-color:var(--vio);background:#2a1d5a}
+.opt.ok{border-color:#3be58a;background:#0f3a28;box-shadow:0 0 24px -6px #3be58a}
+.opt.bad{border-color:#ff5f6d;background:#3a1620}
+.opt.dim{opacity:.4}
+.mpm{text-align:center;font-size:1.15rem;min-height:1.6em;margin-bottom:10px}
+.nx{display:flex;justify-content:space-between;align-items:center;color:var(--mut);margin:6px 0 14px}
+.lb{display:flex;flex-direction:column;gap:8px}
+.lr{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:left}
+.lr.me{border-color:var(--cyan)}.lr .rk{width:26px;font-weight:900;color:var(--gold)}.lr .nm{flex:1;font-weight:600}
+.lr .sc{font-weight:800}.lr .gn{color:#3be58a;font-size:.85rem;min-width:56px;text-align:right}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:56px 0 26px}
+.pcol{width:min(150px,28vw);text-align:center;position:relative}
+.pcol .cr{font-size:2.4rem;filter:drop-shadow(0 0 12px var(--gold));animation:fl 2.4s ease-in-out infinite}
+.pcol .nm{font-weight:800;word-break:break-word}.pcol .sc{color:var(--mut);margin-bottom:6px;font-size:.95rem}
+.pcol .bl{border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:10px;font-size:2.2rem;font-weight:900;color:#0a0912;animation:grow .9s backwards}
+.p1 .bl{height:190px;background:linear-gradient(180deg,var(--gold),#ff9d3d);box-shadow:0 0 50px -10px var(--gold)}
+.p2 .bl{height:140px;background:linear-gradient(180deg,#eef1ff,#9aa3c7)}
+.p3 .bl{height:100px;background:linear-gradient(180deg,#e8aa70,#a8662d)}
+@keyframes grow{from{height:0}}
+@media(max-width:700px){.opts,.modes,.mpact{grid-template-columns:1fr}.qbox{flex-wrap:wrap;justify-content:center}.qbox .cov{width:110px}}
+/* v5: vyhledávač, divoká karta, trojboj, profil */
+.g-x{--ncol:#b6ff5c}
+.srch{margin-bottom:6px}
+.sres{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:8px;max-height:340px;overflow:auto}
+.sr{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sr:last-child{border:0}.sr img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#2a2450;flex:none}
+.sr .st{flex:1;min-width:0}.sr .st b,.sr .st small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr .st small{color:var(--mut)}
+.sr.sm{color:var(--mut);justify-content:center}
+.sr button{padding:7px 14px;font-size:.82rem;flex:none}
+.cust{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cc{display:flex;align-items:center;gap:7px;padding:4px 6px 4px 4px;border-radius:99px;background:#18260f;border:1px solid #b6ff5c;font-size:.8rem}
+.cc img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#2a2450}
+.cc button{padding:0 7px;border:0;background:transparent;color:#b6ff5c;font-size:.9rem}
+.wc{background:linear-gradient(90deg,#ff5fa2,var(--gold));color:#1a1200;border:0;font-weight:800;padding:11px 22px}
+.wc:disabled{opacity:.4;filter:grayscale(.6);cursor:default}
+#duel.tri{grid-template-columns:repeat(3,1fr)}
+.trib{grid-column:1/-1;text-align:center;font-weight:900;letter-spacing:3px;color:var(--gold);text-shadow:0 0 18px var(--gold)}
+#duel.tri .cov{max-width:200px}#duel.tri h2{font-size:1.05rem}
+.prof{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pf{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.pf small{color:var(--gold);letter-spacing:1px;font-size:.68rem;text-transform:uppercase}
+.pf b{display:block;font-size:1.2rem;margin:8px 0 4px;word-break:break-word}.pf span{color:var(--mut);font-size:.8rem}
+.pb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff9d3d)}
+.m>div+div{border-top:1px solid var(--line)}
+.br.tri .mw{min-height:104px}
+@media(max-width:700px){#duel.tri{grid-template-columns:1fr}.prof{grid-template-columns:1fr}}
+/* vítěz */
+#win{text-align:center;padding:10px 0}
+.lab{color:var(--mut);letter-spacing:3px;text-transform:uppercase;font-size:.8rem}
+.wst{position:relative;width:min(380px,92vw);margin:56px auto 22px}
+.wst .cov{position:relative;z-index:2;width:80%;max-width:none;margin:0;border:2px solid var(--gold);box-shadow:0 0 70px -10px var(--gold)}
+.vin{position:absolute;z-index:1;width:78%;aspect-ratio:1;left:22%;top:11%;border-radius:50%;background:conic-gradient(transparent,#ffffff26,transparent 25%,transparent 50%,#ffffff26,transparent 75%),repeating-radial-gradient(circle,#0c0c0c 0 2px,#1f1f1f 3px 4px);box-shadow:0 10px 30px #000b;animation:spin 3.2s linear infinite;display:grid;place-items:center}
+.vin span{width:34%;aspect-ratio:1;border-radius:50%;background:var(--gold) center/cover;border:3px solid #111}
+@keyframes spin{to{transform:rotate(360deg)}}
+.crown{position:absolute;z-index:3;top:-52px;left:calc(40% - 34px);font-size:3.8rem;filter:drop-shadow(0 0 16px var(--gold));animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px) rotate(4deg)}}
+#win h2{font-size:2.2rem;margin:6px 0 2px;background:linear-gradient(90deg,var(--gold),#ff9d3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#wa{color:var(--mut);font-size:1.15rem;margin:0 0 16px}
+.path{margin-top:34px;text-align:left}
+.path h3{text-align:center;margin:0 0 12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-size:.85rem}
+.ps{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 2px 12px;justify-content:safe center}
+.pi{min-width:132px;max-width:132px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pi small{display:block;color:var(--gold);font-size:.68rem;margin-bottom:6px}
+.pi img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#2a2450;display:block;margin:0 auto 6px}
+.pi b,.pi span{display:block;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pi span{color:var(--mut)}
+.ar{color:var(--gold);font-style:normal;font-size:1.4rem}
+/* pavouk */
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;max-width:96vw;width:1180px;max-height:92vh;padding:16px}
+dialog::backdrop{background:#000b}
+.br{display:flex;gap:28px;overflow:auto;max-height:76vh;padding:0 4px 10px}
+.col{min-width:210px;display:flex;flex-direction:column}
+.col h4{margin:0 0 8px;padding:8px 0;color:var(--mut);font-size:.82rem;text-align:center;position:sticky;top:0;background:var(--panel);z-index:5}
+.mc{flex:1;display:flex;flex-direction:column}
+.mw{flex:1;min-height:70px;display:flex;align-items:center;position:relative}
+.m{position:relative;width:100%;border:1px solid var(--line);border-radius:10px;background:#0d0c1a;font-size:.78rem}
+.m.cur{border-color:var(--cyan);box-shadow:0 0 14px -3px var(--cyan)}
+.m>div{display:flex;align-items:center;gap:7px;padding:4px 6px;white-space:nowrap;overflow:hidden}
+.m>div:first-child{border-radius:9px 9px 0 0}.m>div:last-child{border-radius:0 0 9px 9px;border-top:1px solid var(--line)}
+.m img{width:24px;height:24px;border-radius:4px;flex:none;background:#2a2450;object-fit:cover}
+.m span{overflow:hidden;text-overflow:ellipsis}
+.m .w{background:#27e0d01c;color:var(--cyan);font-weight:700}
+.m .l{opacity:.4;text-decoration:line-through}
+.m .e{color:var(--mut)}
+.col:not(:last-child) .mw::after{content:"";position:absolute;right:-14px;top:50%;width:14px;border-top:2px solid var(--ln)}
+.col:not(:last-child) .mw::before{content:"";position:absolute;right:-14px;border-right:2px solid var(--ln)}
+.col:not(:last-child) .mw:nth-child(odd)::before{top:50%;bottom:0}
+.col:not(:last-child) .mw:nth-child(even)::before{top:0;bottom:50%}
+.col+.col .m::before{content:"";position:absolute;left:-14px;top:50%;width:14px;border-top:2px solid var(--ln)}
+.mw.g .m{border-color:var(--gold);box-shadow:0 0 16px -4px var(--gold)}
+.mw.g::before,.mw.g::after{border-color:var(--gold)!important}
+.col .mw.g .m::before{border-color:var(--gold)}
+.m .ch{background:#ffc83d22;color:var(--gold);opacity:1;text-decoration:none}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+.hide{display:none!important}
+@media(max-width:700px){#duel{grid-template-columns:1fr}.vs{margin:0 auto;width:60px;height:60px}.cov{max-width:180px}.hint{display:none}}
+/* ===== ROYAL DARK & GOLD EDITION ===== */
+:root{--bg:#09070f;--panel:#14102a;--line:#2c2547;--ln:#3d3463;--vio:#8f5bff;--gold:#f6c453;--royal:#5b2bd6}
+body{background:radial-gradient(1000px 600px at 8% -10%,#3a1b8a66,transparent),radial-gradient(900px 600px at 100% 0,#f6c45320,transparent),var(--bg);background-attachment:fixed}
+@keyframes shine{to{background-position:200% center}}
+.logo{font-family:ui-serif,Georgia,"Times New Roman",serif;font-size:1.55rem;letter-spacing:3px;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#ffe29a,#f6c453,#c78a1d,#ffe29a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.logo .crown{filter:drop-shadow(0 0 8px #f6c453aa);font-size:1.5rem}
+.hero h2{font-family:ui-serif,Georgia,"Times New Roman",serif;letter-spacing:5px;background:linear-gradient(90deg,#ffe29a,#f6c453,#c78a1d,#ffe29a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;animation:shine 6s linear infinite;filter:drop-shadow(0 0 22px #f6c45344)}
+.hero .lab{color:var(--gold)}
+#win h2{font-family:ui-serif,Georgia,"Times New Roman",serif;background:linear-gradient(90deg,#ffe29a,#f6c453,#c78a1d,#ffe29a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;animation:shine 5s linear infinite;filter:drop-shadow(0 0 20px #f6c45366)}
+.wst .cov{box-shadow:0 0 90px -10px #f6c453aa}
+.lcode{background:linear-gradient(90deg,#ffe29a,#f6c453,#b88a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar i{background:linear-gradient(90deg,#8f5bff,#f6c453)}
+.vs{background:linear-gradient(135deg,#7b4dff,#f6c453);box-shadow:0 0 0 4px #09070f,0 0 0 6px var(--gold),0 0 34px #f6c45388}
+.sz.on,.md.on,.chip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 30px -10px var(--gold)}
+.sz.on,.md.on{background:linear-gradient(160deg,#2a1d52,var(--panel))}.chip.on{color:var(--gold)}
+.card:hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 40px -6px var(--ncol),0 20px 50px -22px #000}
+.prim{background:linear-gradient(90deg,#6d3df0,#9a6bff);box-shadow:inset 0 0 0 1px #f6c45366}
+body.fin .prim{box-shadow:none}
+.pcol.p1 .bl,.p1 .bl{box-shadow:0 0 60px -8px var(--gold)}
+/* profil & přátelé */
+.pbtn{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 3px;border-color:#f6c45355}
+#prtxt{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2450;flex:none;font-weight:800}
+.mini img{width:100%;height:100%;object-fit:cover}
+.bdg{display:inline-block;font-size:.66rem;padding:1px 9px;border-radius:99px;border:1px solid var(--ncol);color:var(--ncol);white-space:nowrap;vertical-align:middle}
+img.av{object-fit:cover;background:#2a2450;border:1px solid #f6c45388}
+.av.big{width:58px;height:58px;margin:0 auto 6px;font-size:1.4rem}
+.clk{cursor:pointer}.pl.clk:hover,.lr.clk:hover{border-color:var(--gold)}
+.pl .pn{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}.pl .pn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog.sm{width:min(580px,94vw)}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:1.1rem}
+.fld{margin-top:12px}.fld label{display:block;color:var(--mut);font-size:.78rem;margin-bottom:6px;letter-spacing:1px;text-transform:uppercase}
+textarea.inp{resize:vertical}
+#pgen .chip{padding:8px 14px;font-size:.85rem}
+#pgen .chip.g-p,#pgen .chip.g-h,#pgen .chip.g-e,#pgen .chip.g-r{color:var(--ncol)}
+#pgen .chip.on{border-color:var(--ncol);box-shadow:0 0 0 1px var(--ncol)}
+.fcard{display:flex;gap:12px;align-items:flex-start;background:#0d0a1c;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.fcard .pic{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#2a2450;border:1px solid #f6c45366;display:grid;place-items:center;font-size:1.6rem;font-weight:800}
+.fcard .fi{flex:1;min-width:0}.fcard .fi p{margin:4px 0 8px;color:var(--mut);font-size:.85rem}
+.fb{display:flex;gap:8px;flex-wrap:wrap}.fb button{padding:6px 12px;font-size:.78rem}
+.vpic{width:170px;height:170px;border-radius:22px;object-fit:cover;margin:0 auto;display:grid;place-items:center;background:#2a2450;border:2px solid var(--gold);box-shadow:0 0 44px -10px var(--gold);font-size:3.4rem;font-weight:800}
+#inv{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:70;background:#14102a;border:1px solid var(--gold);border-radius:16px;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;box-shadow:0 10px 40px #000a,0 0 30px -8px var(--gold);max-width:94vw}
+</style>
+</head>
+<body>
+<main>
+<header><h1 class="logo"><span class="crown">👑</span> BANGER ROYAL</h1><div class="nav"><div class="vol"><button id="mute" class="ic" title="Ztlumit / zapnout zvuk">🔊</button><input type="range" id="vol" min="0" max="100" value="70" aria-label="Hlasitost"></div><button id="prb" class="pbtn" title="Můj profil"><span class="mini" id="prpic">👤</span><span id="prtxt">Vytvořit profil</span></button>
+<button id="frb">👥 Přátelé <span id="frc"></span></button>
+<button id="sfxb" title="Zvukové efekty zapnout / vypnout">🔔 SFX On</button>
+<button id="bb" class="hide">🗂 Pavouk</button><button id="rs">🔀 Nový turnaj</button></div></header>
+<section id="menu">
+<div class="hero"><div class="lab">👑 Hudební turnaj</div><h2>BANGER ROYAL</h2><p>Vyber herní režim, nastav hru a spusť ji.</p></div>
+<div class="modes">
+<button class="md on" data-m="classic"><b>🏆 Klasický turnaj (Pavouk)</b><span>Pavouk – vždy vybíráš lepší ze dvou písní</span></button>
+<button class="md" data-m="mp"><b>🎮 Multiplayer: Guess the Song</b><span>Online hádání písní s kamarády přes kód lobby</span></button>
+</div>
+<div id="cfgC"><div class="mh">1 · Velikost turnaje</div><div class="sizes" id="sizes"></div></div>
+<div id="cfgM" class="hide"><div class="mh">1 · Počet kol</div><div class="chips" id="rounds"></div><div class="mh">Čas na jedno kolo</div><div class="chips" id="times"></div></div>
+<div class="mh">2 · Žánry (aspoň jeden)</div><div class="genres" id="genres"></div>
+<div class="mh">3 · Vlastní výběr (hledání v iTunes)</div>
+<div class="srch"><input class="inp" id="q" placeholder="🔎 Napiš skladbu nebo interpreta a přidej ji do hry…" autocomplete="off"><div class="sres hide" id="sres"></div><div class="cust" id="cust"></div></div>
+<div class="mnote" id="mnote"></div>
+<div id="actC"><button class="prim go" id="go">⚡ Spustit turnaj</button></div>
+<div id="actM" class="hide">
+<input class="inp" id="nick" maxlength="16" placeholder="Tvoje přezdívka" autocomplete="off">
+<div class="mpact">
+<div class="box"><h4>🎤 Založit lobby (Host)</h4><p class="sm">Budeš hostitel a hrát můžeš i ty. Nastavení kol, času a žánrů je nahoře.</p><button class="prim" id="mhost">Založit lobby</button></div>
+<div class="box"><h4>🔑 Připojit se (Hráč)</h4><input class="inp code" id="jcode" maxlength="9" placeholder="SONG-XXXX" autocomplete="off"><button class="prim" id="mjoin">Připojit se</button></div>
+</div></div>
+</section>
+<section id="game" class="hide">
+<div class="info"><span id="rn"></span><span id="mn"></span></div>
+<div class="bar"><i id="pb"></i></div>
+<div id="duel"></div>
+<div style="text-align:center;margin-top:22px"><button id="wcb" class="wc hide">🃏 Divoká karta (Poslat oba)</button></div>
+<div class="hint" id="hint"><kbd>←</kbd> levá píseň &nbsp;·&nbsp; <kbd>→</kbd> pravá píseň</div>
+</section>
+<section id="win" class="hide">
+<div class="lab">Vítězná skladba turnaje</div>
+<div class="wst"><div class="crown">👑</div><div class="vin"><span id="vl"></span></div><div class="cov" id="wc">🏆</div></div>
+<h2 id="wt"></h2><p id="wa"></p>
+<div class="prg" id="pgw" style="margin-bottom:14px"><div class="eq"><i></i><i></i><i></i><i></i></div><div class="pbar"><b id="pfw"></b></div><span id="tlw">0:30</span></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="prim" id="wp" data-l="▶ Přehrát vítěze">▶ Přehrát vítěze</button><button id="again">🔁 Hrát znovu</button><button id="tomenu">⚙ Menu</button><button id="bb2">🗂 Pavouk</button><button id="shw">📸 Stáhnout výsledek jako obrázek</button></div>
+<div class="path"><h3>Cesta šampiona</h3><div class="ps" id="ps"></div></div>
+<div class="path"><h3>Tvůj hudební profil z turnaje</h3><div class="prof" id="prof"></div></div>
+</section>
+<section id="lobby" class="hide" style="text-align:center">
+<div class="hero"><div class="lab">Kód lobby</div><div class="lcode" id="lcode">SONG-????</div>
+<button id="lcopy">📋 Zkopírovat kód</button><p style="margin-top:10px">Pošli kód kamarádům – připojí se z menu v režimu Multiplayer.</p></div>
+<div class="mh" id="lcnt"></div><div class="plist" id="lpl"></div>
+<div class="mnote" id="lcfg"></div>
+<div class="lab" id="lprep" style="min-height:1.4em;margin-bottom:8px"></div>
+<button class="prim go" id="lstart">▶ Spustit hru</button>
+<p id="lwait" class="hide" style="color:var(--mut)">⏳ Čekáme, až hostitel spustí hru…</p>
+<div style="margin-top:16px"><button id="lleave">🚪 Opustit lobby</button></div>
+</section>
+<section id="mpgame" class="hide">
+<div class="info"><b id="mpr" style="color:var(--acc)"></b><span id="mpcnt"></span></div>
+<div class="bar"><i id="mpt"></i></div>
+<div class="qbox"><div class="cov hid" id="mpcv">❓</div>
+<div class="qmid"><div class="eq big" id="mpeq"><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="mpttl"></h2><p id="mpsub"></p></div>
+<div class="sec" id="mpsec">15</div></div>
+<div style="text-align:center;margin-top:12px"><button id="mpplay" class="prim hide">🔊 Klikni pro spuštění zvuku</button></div>
+<div class="opts" id="mpopts"></div>
+<div class="mpm" id="mpmsg"></div>
+<div id="mpnx" class="nx hide"><span id="mpcd"></span><button id="mpskip" class="prim">Další ▶</button></div>
+<div class="lb hide" id="mplb"></div>
+</section>
+<section id="mpend" class="hide" style="text-align:center">
+<div class="lab">Konec hry</div><div class="pod" id="pod"></div><div class="lb" id="mprest"></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;align-items:center">
+<button class="prim" id="mpagain">🔁 Hrát znovu ve stejné lobby</button><span id="mpwait2" class="hide" style="color:var(--mut)">⏳ Čekáme na hostitele…</span><button id="mpshare">📸 Stáhnout výsledek jako obrázek</button><button id="mpexit">🚪 Opustit</button></div>
+</section>
+</main>
+<dialog id="dlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Turnajový pavouk</b><button id="cl">Zavřít ✕</button></div><div class="br" id="br"></div></dialog>
+<div id="inv" class="hide"><span id="invt"></span><button id="invok" class="prim">Připojit se</button><button id="invno">✕</button></div>
+<dialog id="pdlg" class="sm"><div class="dh"><b>👑 Můj profil</b><button id="pclose">✕</button></div>
+<div class="fld"><label>Přezdívka</label><input class="inp" id="pnick" maxlength="16" autocomplete="off"></div>
+<div class="fld"><label>Krátké bio <small id="pbc">0/120</small></label><textarea class="inp" id="pbio" maxlength="120" rows="2" placeholder="Co posloucháš? Jaký máš hudební vkus?"></textarea></div>
+<div class="fld"><label>Oblíbený žánr</label><div class="chips" id="pgen"></div></div>
+<div class="fld"><label>Signature Banger – tvoje nejoblíbenější skladba (její obal je tvoje profilovka)</label><div id="psel"></div><input class="inp" id="pq" placeholder="🔎 Hledej svou písničku…" autocomplete="off"><div class="sres hide" id="psres"></div></div>
+<div style="text-align:right;margin-top:14px"><button id="psave" class="prim">Uložit profil</button></div></dialog>
+<dialog id="fdlg" class="sm"><div class="dh"><b>👥 Přátelé</b><button id="fclose">✕</button></div>
+<div class="box"><div>Moje Friend ID: <b id="fid" style="color:var(--gold);letter-spacing:2px"></b></div><button id="fcopy" class="prim">📋 Zkopírovat můj profilový kód</button></div>
+<div class="fld"><label>Přidat kamaráda</label><div style="display:flex;gap:8px"><input class="inp" id="fcode" placeholder="Vlož profilový kód kamaráda (BR1.…)" autocomplete="off"><button id="fadd" class="prim">➕ Přidat</button></div></div>
+<div id="flist"></div></dialog>
+<dialog id="vdlg" class="sm"><div id="vbody"></div></dialog>
+<div id="toast"></div>
+<canvas id="cf" class="hide"></canvas>
+<script>
+const GN={
+p:{n:"2010s Pop & Nostalgia",ex:"Katy Perry, Rihanna, Lady Gaga, Bruno Mars, Justin Timberlake, Maroon 5, Ke$ha, Pitbull…"},
+h:{n:"Hip-Hop & Rap",ex:"Kanye West, A$AP Rocky, Travis Scott, Kendrick Lamar, Drake, Kid Cudi, Frank Ocean, J. Cole…"},
+e:{n:"EDM & Dance Classics",ex:"Avicii, Calvin Harris, David Guetta, Swedish House Mafia, Martin Garrix, Zedd, LMFAO…"},
+r:{n:"Rock & Alternative",ex:"Linkin Park, Queen, Imagine Dragons, Coldplay, Arctic Monkeys, Nirvana, Red Hot Chili Peppers…"}};
+const SONGS=[
+["Katy Perry","Teenage Dream","p"],["Katy Perry","Firework","p"],["Katy Perry","Dark Horse","p"],["Rihanna","We Found Love","p"],
+["Rihanna","Umbrella","p"],["Lady Gaga","Bad Romance","p"],["Lady Gaga","Poker Face","p"],["Bruno Mars","Locked Out of Heaven","p"],
+["Bruno Mars","Just the Way You Are","p"],["Maroon 5","Moves Like Jagger","p"],["Maroon 5","Sugar","p"],["Pitbull","Timber","p"],
+["Ke$ha","TiK ToK","p"],["Justin Timberlake","Can't Stop the Feeling!","p"],["Justin Timberlake","SexyBack","p"],["Taio Cruz","Dynamite","p"],
+["Black Eyed Peas","I Gotta Feeling","p"],["Taylor Swift","Shake It Off","p"],["Ariana Grande","Problem","p"],["The Weeknd","Blinding Lights","p"],
+["Dua Lipa","Levitating","p"],["Miley Cyrus","Wrecking Ball","p"],["Adele","Rolling in the Deep","p"],["Ed Sheeran","Shape of You","p"],
+["Kanye West","Runaway","h"],["Kanye West","Flashing Lights","h"],["Kanye West","Power","h"],["Kanye West","Devil in a New Dress","h"],
+["Kanye West","Stronger","h"],["A$AP Rocky","Praise The Lord (Da Shine)","h"],["A$AP Rocky","Everyday","h"],["A$AP Rocky","L$D","h"],
+["Travis Scott","SICKO MODE","h"],["Travis Scott","goosebumps","h"],["Kendrick Lamar","HUMBLE.","h"],["Kendrick Lamar","Alright","h"],
+["Kendrick Lamar","DNA.","h"],["Drake","Hotline Bling","h"],["Drake","God's Plan","h"],["Drake","One Dance","h"],
+["Kid Cudi","Pursuit of Happiness","h"],["Kid Cudi","Day 'N' Nite","h"],["Frank Ocean","Nights","h"],["Frank Ocean","Thinkin Bout You","h"],
+["J. Cole","No Role Modelz","h"],["J. Cole","Middle Child","h"],["Tyler, The Creator","EARFQUAKE","h"],["Jay-Z","Empire State of Mind","h"],
+["Avicii","Wake Me Up","e"],["Avicii","Levels","e"],["Avicii","Hey Brother","e"],["Avicii","Waiting for Love","e"],
+["Calvin Harris","Summer","e"],["Calvin Harris","This Is What You Came For","e"],["Calvin Harris","Feel So Close","e"],
+["David Guetta","Titanium","e"],["David Guetta","Play Hard","e"],["Swedish House Mafia","Don't You Worry Child","e"],["Swedish House Mafia","One","e"],
+["Martin Garrix","Animals","e"],["Martin Garrix","In the Name of Love","e"],["Zedd","Clarity","e"],["Zedd","Stay","e"],
+["LMFAO","Party Rock Anthem","e"],["LMFAO","Sexy and I Know It","e"],["Daft Punk","One More Time","e"],["Daft Punk","Get Lucky","e"],
+["Alesso","Heroes","e"],["Kygo","Firestone","e"],["Major Lazer","Lean On","e"],["Tiësto","Red Lights","e"],["Skrillex","Bangarang","e"],
+["Linkin Park","In the End","r"],["Linkin Park","Numb","r"],["Linkin Park","What I've Done","r"],["Queen","Bohemian Rhapsody","r"],
+["Queen","Don't Stop Me Now","r"],["Queen","We Will Rock You","r"],["Imagine Dragons","Believer","r"],["Imagine Dragons","Radioactive","r"],
+["Imagine Dragons","Thunder","r"],["Coldplay","Viva la Vida","r"],["Coldplay","Yellow","r"],["Coldplay","Fix You","r"],
+["Arctic Monkeys","Do I Wanna Know?","r"],["Arctic Monkeys","R U Mine?","r"],["Nirvana","Smells Like Teen Spirit","r"],["Nirvana","Come as You Are","r"],
+["Red Hot Chili Peppers","Californication","r"],["Red Hot Chili Peppers","Can't Stop","r"],["Foo Fighters","Everlong","r"],
+["Green Day","Boulevard of Broken Dreams","r"],["The Killers","Mr. Brightside","r"],["Muse","Uprising","r"],["Kings of Leon","Sex on Fire","r"],
+["Twenty One Pilots","Stressed Out","r"]
+].map(([a,t,c])=>({a,t,c,k:a+"|"+t}));
+const rn=i=>{const n=R[i].length;return n==1?"Finále":n==2?"Semifinále":n==4?"Čtvrtfinále":n==8?"Osmifinále":n==16?"Šestnáctifinále":"Kolo "+n*2};
+const rnl=i=>rn(i)+(i==0&&R[0].length>=16?` (${R[0].length*2} → ${R[0].length})`:"");
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const th=a=>a.replace("600x600bb","60x60bb");
+const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const META={};let R=[],r=0,mi=0,audio=new Audio(),playing=null,tok=0,lock=false,W=null,cfOn=false;
+let vol=.7,muted=false;const CFG={size:16,g:new Set(["p","h","e","r"])};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const pool=()=>SONGS.filter(s=>CFG.g.has(s.c));
+const effN=()=>2**Math.floor(Math.log2(Math.min(CFG.size,pool().length)));
+function start(){
+  if(pool().length<2){toast("Vyber aspoň 2 písně (zapni další žánr nebo přidej vlastní skladby).");return}
+  const av=pool(),N=effN();
+  if(N<CFG.size)toast(`Vybrané žánry mají jen ${av.length} písní – turnaj bude mít ${N} písní.`);
+  const by=[...CFG.g].map(g=>shuffle(av.filter(s=>s.c===g)));let s=[];   // vyvážený výběr napříč žánry
+  for(let i=0;s.length<N;i++)by.forEach(a=>{if(a[i]&&s.length<N)s.push(a[i])});
+  s=shuffle(s);R=[];
+  R.push(Array.from({length:N/2},(_,i)=>({a:s[2*i],b:s[2*i+1],w:null})));
+  for(let n=N/4;n>=1;n/=2)R.push(Array.from({length:n},()=>({a:null,b:null,w:null})));
+  r=0;mi=0;W=null;WC=false;stop();setView("game");show();
+}
+/* JSONP (funguje i z file://) */
+function jsonp(url,ms=8000){
+  return new Promise((res,rej)=>{
+    const cb="itcb"+Date.now().toString(36)+Math.random().toString(36).slice(2),s=document.createElement("script");let t;
+    const end=()=>{clearTimeout(t);s.remove()};
+    window[cb]=d=>{end();res(d)};
+    s.onerror=()=>{end();window[cb]=()=>{};rej(new Error("jsonp"))};
+    t=setTimeout(()=>{end();window[cb]=()=>{};rej(new Error("timeout"))},ms);
+    s.src=url+"&callback="+cb;document.head.appendChild(s);
+  });
+}
+const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
+async function meta(s){
+  if(META[s.k])return META[s.k];
+  const q=t=>"https://itunes.apple.com/search?media=music&entity=song&limit=15&term="+encodeURIComponent(t);
+  const m={};
+  for(const term of [s.a+" "+s.t,s.t+" "+s.a]){
+    try{
+      const rs=(await jsonp(q(term))).results||[];
+      const a=norm(s.a).slice(0,5),t=norm(s.t).slice(0,6);
+      const ok=rs.filter(x=>norm(x.artistName).includes(a)&&norm(x.trackName).includes(t));
+      const best=ok.find(x=>x.previewUrl)||ok[0]||rs.find(x=>x.previewUrl);
+      if(best){
+        if(!m.art&&best.artworkUrl100)m.art=best.artworkUrl100.replace("100x100bb","600x600bb");
+        if(best.previewUrl)m.prev=best.previewUrl;
+      }
+      if(m.prev)break;
+    }catch(e){}
+  }
+  return META[s.k]=m;
+}
+const yt=s=>"https://www.youtube.com/results?search_query="+encodeURIComponent(s.a+" "+s.t);
+function card(s,k){
+  return `<div class="card g-${s.c} ${k?"b":"a"}"><div class="glow" id="gl${k}"></div><div class="cov" id="cv${k}">♪</div>
+  <span class="tag">${GN[s.c].n}</span>
+  <h2>${esc(s.t)}</h2><p>${esc(s.a)}</p><div class="na" id="na${k}">Načítám ukázku…</div>
+  <div class="ctl"><button id="pl${k}" data-l="▶ Přehrát ukázku" disabled>▶ Přehrát ukázku</button><a class="btn" target="_blank" rel="noopener" href="${yt(s)}">▶ YouTube</a></div>
+  <div class="prg" id="pg${k}"><div class="eq"><i></i><i></i><i></i><i></i></div><div class="pbar"><b id="pf${k}"></b></div><span id="tl${k}">0:30</span></div>
+  <div class="emb" id="em${k}"></div>
+  <button class="pick prim" data-k="${k}">Vybrat vítěze</button></div>`;
+}
+function tilt(c){
+  c.onmousemove=e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+    c.style.transform=`perspective(900px) rotateY(${x*9}deg) rotateX(${-y*9}deg) scale(1.03)`};
+  c.onmouseleave=()=>c.style.transform="";
+}
+function show(){
+  stop();lock=false;const t=++tok,m=R[r][mi],n=R[r].length,S=[m.a,m.b,m.c].filter(Boolean),tri=S.length===3;
+  document.body.classList.toggle("fin",r==R.length-1);
+  $("rn").innerHTML=`<b>${rnl(r)}</b>`+(tri?" · 🃏 Trojboj":"");$("mn").textContent=`Zápas ${mi+1}/${n}`;
+  const done=R.slice(0,r).reduce((x,y)=>x+y.length,0)+mi;$("pb").style.width=(done/(R[0].length*2-1)*100)+"%";
+  const d=$("duel");d.classList.toggle("tri",tri);
+  d.innerHTML=tri?`<div class="trib">🃏 TROJBOJ – postoupí jen jedna píseň</div>`+S.map((s,k)=>card(s,k)).join("")
+    :card(S[0],0)+`<div class="vs"><div><span>⚡</span>VS</div></div>`+card(S[1],1);
+  document.querySelectorAll(".card").forEach(tilt);
+  S.forEach((s,k)=>meta(s).then(d=>{
+    if(t!==tok)return;
+    if(d.art){$("cv"+k).innerHTML=`<img src="${d.art}" alt="Obal alba">`;$("gl"+k).style.backgroundImage=`url("${d.art}")`}
+    const b=$("pl"+k);b.disabled=false;
+    if(d.prev){$("na"+k).textContent="";b.onclick=()=>toggle(k,d.prev,s)}
+    else{$("na"+k).textContent="MP3 ukázka nenalezena – přehraje se YouTube přímo v kartě.";b.dataset.l="▶ Přehrát (YouTube)";b.textContent=b.dataset.l;b.onclick=()=>toggle(k,null,s)}
+  }));
+  document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  const el=n===8||n===4,wb=$("wcb");
+  wb.classList.toggle("hide",!(el||WC));wb.disabled=WC||!!m.c||!el;
+  wb.textContent=WC?"🃏 Divoká karta použita":"🃏 Divoká karta (Poslat oba)";
+  $("hint").innerHTML=tri?'<kbd>←</kbd> levá &nbsp;·&nbsp; <kbd>↑</kbd> prostřední &nbsp;·&nbsp; <kbd>→</kbd> pravá':'<kbd>←</kbd> levá píseň &nbsp;·&nbsp; <kbd>→</kbd> pravá píseň';
+}
+/* přehrávání – vždy hraje max. jedna věc */
+function toggle(k,url,s){
+  if(playing===k){stop();return}
+  stop();playing=k;
+  const b=$("pl"+k);
+  if(url){b.textContent="⏸ Zastavit";$("pg"+k).classList.add("on");audio.src=url;audio.onended=stop;audio.play().catch(stop)}
+  else{
+    b.textContent="✖ Zavřít přehrávač";
+    const q=encodeURIComponent(s.a+" "+s.t+" official audio");
+    $("em"+k).innerHTML=`<iframe src="https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a target="_blank" rel="noopener" href="${yt(s)}">Nejde přehrát? Otevřít na YouTube ↗</a>`;
+  }
+}
+function stop(){
+  audio.pause();audio.onended=null;playing=null;
+  [0,1,2].forEach(k=>{const b=$("pl"+k),e=$("em"+k);if(b&&b.dataset.l)b.textContent=b.dataset.l;if(e)e.innerHTML=""});
+  document.querySelectorAll(".prg").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".pbar b").forEach(x=>x.style.width="0");
+  const w=$("wp");if(w)w.textContent=w.dataset.l;
+  document.querySelectorAll(".anth").forEach(b=>{b.textContent=b.dataset.l;b.dataset.on=""});
+}
+audio.ontimeupdate=()=>{
+  if(playing===null)return;const d=audio.duration||30,p=$("pf"+playing),t=$("tl"+playing);
+  if(p)p.style.width=(audio.currentTime/d*100)+"%";if(t)t.textContent="−"+fmt(d-audio.currentTime);
+};
+function afterMatch(w){
+  mi++;
+  if(mi>=R[r].length){r++;mi=0}
+  if(r>R.length-1)return win(w);
+  const d=$("duel");d.style.opacity=0;setTimeout(()=>{d.style.opacity=1;sfx.whoosh();show()},180);
+}
+function pick(k){
+  if(lock)return;lock=true;
+  const m=R[r][mi];m.w=[m.a,m.b,m.c][k];stop();sfx.click();
+  if(r<R.length-1){const nx=R[r+1][mi>>1];nx[mi%2?"b":"a"]=m.w}
+  afterMatch(m.w);
+}
+function wildcard(){            // 🃏 oba songy postoupí, v dalším kole z nich vznikne Trojboj
+  const m=R[r][mi];
+  if(lock||WC||m.c||r>=R.length-1||!(R[r].length===8||R[r].length===4))return;
+  lock=true;WC=true;stop();sfx.card();
+  m.wc=true;m.w=null;
+  const nx=R[r+1][mi>>1];nx[mi%2?"b":"a"]=m.a;nx.c=m.b;
+  toast("🃏 Divoká karta! Obě písně postupují a v dalším kole je čeká Trojboj.");
+  afterMatch(null);
+}
+addEventListener("keydown",e=>{
+  if($("game").classList.contains("hide")||document.querySelector("dialog[open]")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const tri=!!(R[r]&&R[r][mi]&&R[r][mi].c);
+  if(e.key==="ArrowLeft"||e.key==="1"){e.preventDefault();pick(0)}
+  else if(e.key==="ArrowRight"){e.preventDefault();pick(tri?2:1)}
+  else if(e.key==="ArrowUp"||e.key==="ArrowDown"){if(tri){e.preventDefault();pick(1)}}
+  else if(e.key==="2")pick(1);else if(e.key==="3"&&tri)pick(2);
+});
+/* vítězná obrazovka */
+function win(s){
+  W={s};document.body.classList.add("fin");
+  $("game").classList.add("hide");$("win").classList.remove("hide");
+  $("wt").textContent=s.t;$("wa").textContent=s.a;$("wc").textContent="🏆";$("vl").style.backgroundImage="";
+  meta(s).then(d=>{
+    W.prev=d.prev;
+    if(d.art){$("wc").innerHTML=`<img src="${d.art}" alt="Obal alba">`;$("vl").style.backgroundImage=`url("${d.art}")`}
+    if(d.prev&&W&&W.s===s&&playing===null)wToggle();   // automatický start ukázky
+  });
+  path();profile();confetti();sfx.fanfare();
+}
+function wToggle(){
+  if(playing==="w"){stop();return}
+  stop();
+  if(W&&W.prev){
+    playing="w";audio.src=W.prev;audio.onended=stop;
+    audio.play().then(()=>{$("pgw").classList.add("on");$("wp").textContent="⏸ Zastavit"}).catch(stop);
+  }else if(W)window.open(yt(W.s),"_blank","noopener");
+}
+const inMatch=(m,c)=>m.w===c||(m.wc&&(m.a===c||m.b===c));
+function path(){
+  const c=R[R.length-1][0].w,out=[];
+  R.forEach((rd,i)=>{const m=rd.find(x=>inMatch(x,c));if(!m||m.wc)return;[m.a,m.b,m.c].filter(x=>x&&x!==c).forEach(s=>out.push({s,i}))});
+  $("ps").innerHTML=out.map((o,i)=>`<div class="pi"><small>${rn(o.i)}</small><img id="pm${i}" src="${BLANK}" alt=""><b>${esc(o.s.t)}</b><span>${esc(o.s.a)}</span></div>`).join('<i class="ar">›</i>');
+  out.forEach((o,i)=>meta(o.s).then(d=>{if(d.art)$("pm"+i).src=th(d.art)}));
+}
+function stats(){
+  const kill=new Map(),by=new Map(),gw={},aw={};let dec=0;
+  R.forEach((rd,i)=>rd.forEach(m=>{
+    if(!m.w)return;dec++;
+    const lost=[m.a,m.b,m.c].filter(x=>x&&x!==m.w),e=kill.get(m.w)||{n:0,sc:0};
+    e.n+=lost.length;e.sc+=i+1;kill.set(m.w,e);lost.forEach(l=>by.set(l,m.w));
+    gw[m.w.c]=(gw[m.w.c]||0)+1;aw[m.w.a]=(aw[m.w.a]||0)+1;
+  }));
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||["—",0];
+  const [g,gn]=top(gw),[a,an]=top(aw),champ=R[R.length-1][0].w;
+  const ks=[...kill].filter(([s,e])=>s!==champ&&e.n>0).sort((x,y)=>y[1].n-x[1].n||y[1].sc-x[1].sc)[0];
+  return{g:{name:GN[g]?GN[g].n:"—",pct:dec?Math.round(gn/dec*100):0},a:{name:a,n:an},k:ks?{s:ks[0],n:ks[1].n,by:by.get(ks[0])}:null};
+}
+const pl=n=>n===1?"1 soupeře":n<5?n+" soupeře":n+" soupeřů";
+function profile(){
+  const st=PROF=stats();
+  $("prof").innerHTML=`<div class="pf"><small>Dominantní žánr</small><b>${st.g.pct} % ${esc(st.g.name)}</b><div class="pb"><i style="width:${st.g.pct}%"></i></div></div>
+  <div class="pf"><small>Nejoblíbenější interpret</small><b>${esc(st.a.name)}</b><span>${st.a.n} vyhraných duelů</span></div>
+  <div class="pf"><small>Největší zabiják favoritů</small>${st.k?`<b>${esc(st.k.s.t)}</b><span>${esc(st.k.s.a)} · vyřadila ${pl(st.k.n)}${st.k.by?`, zastavila ji „${esc(st.k.by.t)}“`:""}</span>`:"<b>—</b><span>Turnaj byl příliš krátký</span>"}</div>`;
+}
+/* pavouk */
+function bracket(){
+  const c=R[R.length-1][0].w,curM=r<=R.length-1?R[r][mi]:null;
+  $("br").innerHTML=R.map((rd,i)=>`<div class="col"><h4>${rn(i)}</h4><div class="mc">${rd.map(m=>{
+    const row=s=>s?`<div class="${m.wc?"w":m.w?(m.w===s?"w":"l"):""} ${c&&s===c?"ch":""}"><img data-k="${esc(s.k)}" src="${META[s.k]&&META[s.k].art?th(META[s.k].art):BLANK}" alt=""><span title="${esc(s.a)}">${esc(s.t)}</span></div>`
+      :`<div class="e"><img src="${BLANK}" alt=""><span>?</span></div>`;
+    return `<div class="mw ${c&&inMatch(m,c)?"g":""}"><div class="m ${m===curM?"cur":""}">${row(m.a)}${row(m.b)}${m.c?row(m.c):m.wc?'<div class="e"><span>🃏 oba postupují</span></div>':""}</div></div>`}).join("")}</div></div>`).join("");
+  $("br").classList.toggle("tri",R.some(rd=>rd.some(m=>m.c||m.wc)));
+  $("dlg").showModal();
+  R[0].forEach(m=>[m.a,m.b].forEach(s=>{
+    if(META[s.k]&&META[s.k].art)return;
+    meta(s).then(d=>{if(d.art)document.querySelectorAll('#br img[data-k="'+CSS.escape(s.k)+'"]').forEach(i=>i.src=th(d.art))});
+  }));
+}
+function confetti(){
+  const c=$("cf");c.classList.remove("hide");c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d");
+  const cols=["#ffc83d","#a06bff","#27e0d0","#ff5fa2","#fff"];
+  const P=Array.from({length:180},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,s:5+Math.random()*7,v:2+Math.random()*4,d:Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  cfOn=true;
+  (function f(){if(!cfOn)return;x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.d+=.05)*1.5;p.r+=.1;if(p.y>c.height){p.y=-10;p.x=Math.random()*c.width}
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    requestAnimationFrame(f)})();
+  setTimeout(()=>{cfOn=false;c.classList.add("hide")},9000);
+}
+$("bb").onclick=bracket;$("bb2").onclick=bracket;$("cl").onclick=()=>$("dlg").close();
+$("wp").onclick=wToggle;
+/* hlasitost – jedna proměnná pro všechny ukázky (duel i vítěz) */
+function applyVol(){
+  audio.volume=vol;audio.muted=muted;
+  const v=muted?0:vol;
+  $("mute").textContent=v===0?"🔇":v<.4?"🔈":v<.75?"🔉":"🔊";
+  $("vol").value=Math.round(v*100);$("vol").style.setProperty("--p",Math.round(v*100)+"%");
+}
+$("vol").oninput=e=>{vol=e.target.value/100;muted=vol===0;applyVol()};
+$("mute").onclick=()=>{if(vol===0){vol=.7;muted=false}else muted=!muted;applyVol()};
+/* menu */
+function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms||4200)}
+function setView(v){
+  ["menu","game","win","lobby","mpgame","mpend"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+  $("bb").classList.toggle("hide",!(v==="game"||v==="win"));
+  if(v!=="win"&&v!=="mpend"){cfOn=false;$("cf").classList.add("hide")}
+  if(v!=="game"&&v!=="win"&&v!=="mpend")document.body.classList.remove("fin");
+}
+const SIZES=[[8,"Rychlý"],[16,"Klasika"],[32,"Velký turnaj"],[64,"Maraton"]];
+let MODE="classic",WC=false,PROF=null;const MPCFG={rounds:10,dur:15};
+function renderMenu(){
+  renderCust();
+  const av=pool().length,N=effN();
+  document.querySelectorAll(".md").forEach(b=>{b.classList.toggle("on",b.dataset.m===MODE);b.onclick=()=>{MODE=b.dataset.m;renderMenu()}});
+  [["cfgC","actC","classic"],["cfgM","actM","mp"]].forEach(([a,b,m])=>{$(a).classList.toggle("hide",MODE!==m);$(b).classList.toggle("hide",MODE!==m)});
+  $("sizes").innerHTML=SIZES.map(([n,l])=>`<button class="sz ${CFG.size===n?"on":""} ${n>av?"lim":""}" data-n="${n}"><b>${n}</b><span>${l}</span>${n>av?`<small>v nabídce max ${2**Math.floor(Math.log2(av))}</small>`:""}</button>`).join("");
+  $("rounds").innerHTML=[5,10,15].map(n=>`<button class="chip ${MPCFG.rounds===n?"on":""}" data-r="${n}">${n} kol</button>`).join("");
+  $("times").innerHTML=[10,15,20].map(n=>`<button class="chip ${MPCFG.dur===n?"on":""}" data-t="${n}">${n} sekund</button>`).join("");
+  $("genres").innerHTML=Object.entries(GN).map(([k,g])=>`<button class="gc g-${k} ${CFG.g.has(k)?"on":""}" data-g="${k}"><i>${CFG.g.has(k)?"✓":""}</i><b>${g.n}</b><span>${g.ex}</span><small>${SONGS.filter(s=>s.c===k).length} písní</small></button>`).join("");
+  const warn=MODE==="classic"&&N<CFG.size;
+  $("mnote").className="mnote"+(warn?" warn":"");
+  $("mnote").innerHTML=MODE==="mp"
+    ?`✓ Guess the Song: <b>${MPCFG.rounds}</b> kol · <b>${MPCFG.dur} s</b> na kolo · <b>${av}</b> písní v nabídce. Hostitel nastavuje hru, ostatní se připojí kódem.`
+    :warn?`⚠ Vybrané žánry mají jen <b>${av}</b> písní, proto turnaj bude mít <b>${N}</b> písní (nejbližší nižší mocnina dvou).`
+    :`✓ Turnaj bude mít <b>${N}</b> písní z <b>${av}</b> dostupných · ${N-1} duelů.`;
+  document.querySelectorAll(".sz").forEach(b=>b.onclick=()=>{CFG.size=+b.dataset.n;renderMenu()});
+  document.querySelectorAll("#rounds .chip").forEach(b=>b.onclick=()=>{MPCFG.rounds=+b.dataset.r;renderMenu()});
+  document.querySelectorAll("#times .chip").forEach(b=>b.onclick=()=>{MPCFG.dur=+b.dataset.t;renderMenu()});
+  document.querySelectorAll(".gc").forEach(b=>b.onclick=()=>{
+    const g=b.dataset.g;
+    if(CFG.g.has(g)){if(CFG.g.size===1){toast("Musí zůstat vybraný aspoň jeden žánr.");return}CFG.g.delete(g)}else CFG.g.add(g);
+    renderMenu();
+  });
+}
+function goMenu(){stop();setView("menu");renderMenu()}
+/* ================= MULTIPLAYER: Guess the Song (PeerJS) ================= */
+const MP={role:null,peer:null,conn:null,code:"",myId:"",players:new Map(),state:"menu",Q:[],qi:0,t0:0,tm:null,to:null,iv:null,cd:null,cfg:{rounds:10,dur:15},cur:null,picked:-1};
+const REV_S=8,CODE_AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/* STUN (zjištění veřejné IP) + TURN (relay, když přímé spojení blokuje NAT/firewall nebo mobilní data) */
+const ICE_SERVERS=[
+  {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302","stun:stun3.l.google.com:19302","stun:stun4.l.google.com:19302"]},
+  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
+];
+const PEER_OPTS={debug:1,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:4}};
+function peerErr(e,role){
+  const T={
+    "peer-unavailable":"Lobby s tímto kódem neexistuje, nebo je hostitel offline.",
+    "network":"Nelze se spojit se signalizačním serverem PeerJS – zkontroluj připojení k internetu.",
+    "server-error":"Server PeerJS neodpovídá, zkus to za chvíli.",
+    "socket-error":"Spojení se serverem PeerJS selhalo.",
+    "socket-closed":"Spojení se serverem PeerJS bylo ukončeno.",
+    "webrtc":"Chyba WebRTC – spojení přes NAT/firewall se nepodařilo navázat.",
+    "browser-incompatible":"Tento prohlížeč nepodporuje WebRTC.",
+    "unavailable-id":"Toto ID je už obsazené.",
+    "ssl-unavailable":"Pro PeerJS je potřeba zabezpečené (HTTPS) připojení."
+  };
+  console.error("PeerJS ["+role+"]",e);
+  return "⚠ "+(T[e&&e.type]||"Neznámá chyba spojení.")+" ("+(e&&e.type||"unknown")+")";
+}
+const peerId=c=>"songbattle-"+c.toLowerCase();
+const genCode=()=>Array.from({length:4},()=>CODE_AL[Math.random()*CODE_AL.length|0]).join("");
+const hue=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))%360;return x};
+const avatar=n=>`<span class="av" style="background:hsl(${hue(n)} 80% 65%)">${esc((n[0]||"?").toUpperCase())}</span>`;
+const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};
+const bcast=m=>MP.players.forEach(p=>p.conn&&send(p.conn,m));
+function nick(){const v=$("nick").value.trim().slice(0,16);if(!v){toast("Zadej svou přezdívku.");$("nick").focus();return null}return v}
+function mpLeave(){
+  clearTimeout(MP.tm);clearTimeout(MP.to);clearInterval(MP.iv);clearInterval(MP.cd);
+  const c=MP.conn,p=MP.peer;
+  Object.assign(MP,{role:null,peer:null,conn:null,code:"",myId:"",players:new Map(),state:"menu",Q:[],qi:0,cur:null,picked:-1});
+  try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
+  stop();
+}
+const leaveToMenu=()=>{mpLeave();goMenu()};
+/* ---------- HOST ---------- */
+function mpHost(){
+  const name=nick();if(!name)return;
+  if(typeof Peer==="undefined")return toast("Knihovna PeerJS se nenačetla – zkontroluj připojení k internetu.");
+  mpLeave();MP.role="host";MP.myId="host";MP.cfg={...MPCFG};
+  const open=n=>{
+    MP.code="SONG-"+genCode();
+    const p=new Peer(peerId(MP.code),PEER_OPTS);MP.peer=p;
+    p.on("open",()=>{MP.players.set("host",{id:"host",name,score:0,conn:null,ans:null,pf:ME});MP.state="lobby";hostLobby()});
+    p.on("connection",hostConn);
+    p.on("error",e=>{
+      if(e.type==="unavailable-id"&&n<5){try{p.destroy()}catch(x){}open(n+1);return}
+      if(MP.peer!==p)return;
+      toast(peerErr(e,"host"),9000);
+      if(MP.state==="menu")leaveToMenu();          // lobby se nepodařilo založit
+    });
+    p.on("disconnected",()=>{if(MP.peer===p&&!p.destroyed){toast("⚠ Spojení se serverem PeerJS vypadlo – obnovuji…",6000);try{p.reconnect()}catch(e){}}});
+  };
+  open(0);toast("Zakládám lobby…");
+}
+function hostConn(c){
+  let joined=false;
+  c.on("data",m=>{
+    if(!m||typeof m!=="object")return;
+    if(m.t==="join"&&!joined){
+      if(MP.state!=="lobby"||MP.players.size>=12){send(c,{t:"deny",why:MP.state!=="lobby"?"Hra už běží – připoj se, až skončí.":"Lobby je plná."});setTimeout(()=>{try{c.close()}catch(e){}},500);return}
+      joined=true;let name=String(m.name||"Hráč").trim().slice(0,16)||"Hráč";
+      const names=[...MP.players.values()].map(p=>p.name),base=name;let k=2;while(names.includes(name))name=base+" "+k++;
+      MP.players.set(c.peer,{id:c.peer,name,score:0,conn:c,ans:null,pf:cleanProf(m.pf)});
+      send(c,{t:"welcome",id:c.peer,name});hostLobby();
+    }else if(m.t==="ans"&&joined&&m.i===MP.qi)hostAns(c.peer,m.idx);
+  });
+  c.on("close",()=>hostDrop(c.peer));c.on("error",e=>{toast(peerErr(e,"host-conn"),7000);hostDrop(c.peer)});
+}
+const lobbyMsg=()=>({t:"lobby",code:MP.code,players:[...MP.players.values()].map(p=>({id:p.id,name:p.name,host:p.id==="host",pf:p.pf||null})),cfg:{rounds:MP.cfg.rounds,dur:MP.cfg.dur,g:[...CFG.g].map(k=>GN[k].n)}});
+function hostLobby(){const m=lobbyMsg();bcast(m);mpShowLobby(m)}
+function hostDrop(id){
+  const p=MP.players.get(id);if(!p||id==="host")return;
+  MP.players.delete(id);
+  if(MP.state==="lobby"||MP.state==="prep")hostLobby();
+  else{toast(p.name+" se odpojil/a – hra pokračuje.");if(MP.state==="round"){bcastCnt();checkAll()}}
+}
+function mkQ(s,m){
+  const oth=SONGS.filter(x=>x.a!==s.a&&x.t!==s.t),same=shuffle(oth.filter(x=>x.c===s.c)),rest=shuffle(oth.filter(x=>x.c!==s.c));
+  const opts=shuffle([s,...same.slice(0,2),...rest.slice(0,1)]);
+  return{url:m.prev,art:m.art||"",opts:opts.map(x=>({t:x.t,a:x.a})),ci:opts.indexOf(s)};   // ci zná jen host
+}
+async function hostStart(){
+  if(MP.role!=="host"||MP.state!=="lobby")return;
+  MP.state="prep";const cand=shuffle(SONGS.filter(s=>CFG.g.has(s.c))),Q=[],want=MP.cfg.rounds;
+  const say=t=>{bcast({t:"prep",txt:t});mpPrep(t)};say("Připravuji kola…");
+  for(let i=0;Q.length<want&&i<cand.length&&MP.state==="prep";i+=6){
+    const b=cand.slice(i,i+6),ms=await Promise.all(b.map(s=>meta(s)));
+    b.forEach((s,j)=>{if(ms[j].prev&&Q.length<want)Q.push(mkQ(s,ms[j]))});
+    if(MP.state==="prep")say(`Připravuji kola… ${Q.length}/${want}`);
+  }
+  if(MP.state!=="prep")return;
+  if(!Q.length){MP.state="lobby";toast("Nepodařilo se načíst ukázky z iTunes.");hostLobby();return}
+  MP.Q=Q;MP.qi=0;MP.players.forEach(p=>{p.score=0;p.ans=null});mpRound();
+}
+function mpRound(){
+  const q=MP.Q[MP.qi];MP.state="round";MP.t0=Date.now();MP.players.forEach(p=>p.ans=null);
+  const m={t:"q",i:MP.qi,n:MP.Q.length,url:q.url,opts:q.opts,dur:MP.cfg.dur};   // bez správné odpovědi!
+  bcast(m);mpShowQ(m);bcastCnt();
+  clearTimeout(MP.tm);MP.tm=setTimeout(hostReveal,MP.cfg.dur*1000+400);
+}
+const cntMsg=()=>({t:"cnt",a:[...MP.players.values()].filter(p=>p.ans).length,n:MP.players.size});
+function bcastCnt(){const m=cntMsg();bcast(m);mpCnt(m)}
+function hostAns(id,idx){
+  const p=MP.players.get(id);
+  if(MP.state!=="round"||!p||p.ans||!Number.isInteger(idx)||idx<0||idx>3)return;
+  p.ans={idx,ms:Date.now()-MP.t0};bcastCnt();checkAll();
+}
+function checkAll(){if(MP.state==="round"&&[...MP.players.values()].every(p=>p.ans)){MP.state="closing";setTimeout(hostReveal,700)}}
+function hostReveal(){
+  if(MP.state!=="round"&&MP.state!=="closing")return;
+  clearTimeout(MP.tm);MP.state="reveal";
+  const q=MP.Q[MP.qi],D=MP.cfg.dur*1000;
+  const res=[...MP.players.values()].map(p=>{
+    let gain=0,ok=false;
+    if(p.ans&&p.ans.idx===q.ci){ok=true;gain=Math.round(1000-800*Math.min(1,p.ans.ms/D))}   // 1000 → 200 bodů
+    p.score+=gain;return{id:p.id,name:p.name,score:p.score,gain,ok}
+  }).sort((a,b)=>b.score-a.score);
+  const m={t:"rev",ci:q.ci,title:q.opts[q.ci].t,artist:q.opts[q.ci].a,art:q.art,res,last:MP.qi>=MP.Q.length-1,wait:REV_S};
+  bcast(m);mpShowRev(m);
+  MP.tm=setTimeout(hostNext,REV_S*1000);
+}
+const rank=()=>[...MP.players.values()].map(p=>({id:p.id,name:p.name,score:p.score})).sort((a,b)=>b.score-a.score);
+function hostNext(){
+  if(MP.role!=="host"||MP.state!=="reveal")return;clearTimeout(MP.tm);
+  if(MP.qi>=MP.Q.length-1){MP.state="end";const m={t:"end",rank:rank(),n:MP.Q.length,g:[...CFG.g].map(k=>GN[k].n)};bcast(m);mpShowEnd(m)}
+  else{MP.qi++;mpRound()}
+}
+function hostAgain(){
+  if(MP.role!=="host")return;
+  MP.state="lobby";MP.players.forEach(p=>{p.score=0;p.ans=null});hostLobby();
+}
+/* ---------- CLIENT ---------- */
+function mpJoin(){
+  const name=nick();if(!name)return;
+  let c=$("jcode").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.startsWith("SONG"))c=c.slice(4);
+  if(c.length!==4)return toast("Zadej kód lobby ve tvaru SONG-XXXX.");
+  if(typeof Peer==="undefined")return toast("Knihovna PeerJS se nenačetla – zkontroluj připojení k internetu.");
+  mpLeave();MP.role="client";MP.code="SONG-"+c;MP.state="join";
+  const p=new Peer(undefined,PEER_OPTS);MP.peer=p;let ok=false;
+  const fail=m=>{if(ok||MP.peer!==p)return;toast(m);leaveToMenu()};
+  MP.to=setTimeout(()=>fail("⚠ Spojení se nepodařilo navázat včas – zkontroluj kód, internet, nebo zkus jinou síť (NAT/firewall)."),25000);
+  p.on("open",id=>{
+    MP.myId=id;const cn=p.connect(peerId(MP.code),{reliable:true,serialization:"json"});MP.conn=cn;
+    cn.on("open",()=>cn.send({t:"join",name,pf:ME}));
+    cn.on("error",e=>fail(peerErr(e,"client-conn")));
+    cn.on("iceStateChanged",s=>{if(s==="failed")fail("⚠ Přímé spojení i relay (TURN) selhaly – zkus jinou síť nebo to zopakuj. (ice: failed)")});
+    cn.on("data",m=>{if(m&&m.t==="welcome"){ok=true;clearTimeout(MP.to)}clientMsg(m)});
+    cn.on("close",()=>{if(MP.conn===cn&&MP.role==="client"){toast(ok?"Hostitel ukončil hru nebo spojení vypadlo.":"Připojení se nezdařilo.");leaveToMenu()}});
+  });
+  p.on("error",e=>fail(peerErr(e,"client")));
+  toast("Připojuji se…");
+}
+function clientMsg(m){
+  if(!m||!m.t)return;
+  switch(m.t){
+    case"deny":toast(m.why||"Připojení odmítnuto.");leaveToMenu();break;
+    case"lobby":MP.state="lobby";mpShowLobby(m);break;
+    case"prep":mpPrep(m.txt);break;
+    case"q":MP.state="round";mpShowQ(m);break;
+    case"cnt":mpCnt(m);break;
+    case"rev":MP.state="reveal";mpShowRev(m);break;
+    case"end":MP.state="end";mpShowEnd(m);break;
+  }
+}
+/* ---------- UI (společné pro hosta i hráče) ---------- */
+function mpShowLobby(m){
+  stop();clearInterval(MP.iv);clearInterval(MP.cd);setView("lobby");
+  $("lcode").textContent=m.code;
+  MP.profs={};m.players.forEach(p=>{MP.profs[p.id]=cleanProf(p.pf)});
+  $("lpl").innerHTML=m.players.map(p=>{const pf=MP.profs[p.id];return `<div class="pl clk" title="${esc(pf&&pf.b?pf.b:"Klikni pro profil")}">${pic(pf,p.name)}<div class="pn"><span>${esc(p.name)} ${p.host?"👑":""}</span>${pf?badge(pf.g):""}</div></div>`}).join("");
+  document.querySelectorAll("#lpl .pl").forEach((el,i)=>el.onclick=()=>viewProf(MP.profs[m.players[i].id],m.players[i].name));
+  $("lcnt").textContent="Hráči v lobby: "+m.players.length;
+  $("lcfg").textContent=`${m.cfg.rounds} kol · ${m.cfg.dur} s na kolo · ${m.cfg.g.join(", ")}`;
+  const h=MP.role==="host";$("lstart").classList.toggle("hide",!h);$("lstart").disabled=false;$("lwait").classList.toggle("hide",h);$("lprep").textContent="";
+}
+function mpPrep(t){$("lprep").textContent=t;$("lstart").disabled=true}
+function mpCnt(m){$("mpcnt").textContent=`Odpovědělo ${m.a}/${m.n}`}
+function mpShowQ(m){
+  if(m.i>0)sfx.whoosh();stop();clearInterval(MP.iv);clearInterval(MP.cd);setView("mpgame");MP.cur=m;MP.picked=-1;
+  $("mpr").textContent=`Kolo ${m.i+1} / ${m.n}`;$("mpcnt").textContent="";
+  $("mpcv").className="cov hid";$("mpcv").textContent="❓";
+  $("mpttl").textContent="Jakou písničku slyšíš?";$("mpsub").textContent="Název i obal se odhalí po skončení kola";
+  $("mpmsg").textContent="";$("mplb").classList.add("hide");$("mpnx").classList.add("hide");
+  $("mpopts").innerHTML=m.opts.map((o,i)=>`<button class="opt" data-i="${i}"><i>${"ABCD"[i]}</i><span><b>${esc(o.t)}</b><small>${esc(o.a)}</small></span></button>`).join("");
+  document.querySelectorAll("#mpopts .opt").forEach(b=>b.onclick=()=>mpAnswer(+b.dataset.i));
+  audio.src=m.url;audio.onended=null;$("mpplay").classList.add("hide");
+  audio.play().catch(()=>$("mpplay").classList.remove("hide"));
+  const t0=Date.now(),D=m.dur*1000;
+  const tick=()=>{const left=Math.max(0,D-(Date.now()-t0));$("mpsec").textContent=Math.ceil(left/1000);$("mpt").style.width=(left/D*100)+"%"};
+  tick();MP.iv=setInterval(tick,100);
+}
+function mpAnswer(i){
+  if(MP.picked>=0||!MP.cur||MP.state!=="round")return;
+  MP.picked=i;sfx.click();
+  document.querySelectorAll("#mpopts .opt").forEach((b,k)=>{b.disabled=true;b.classList.add(k===i?"sel":"dim")});
+  $("mpmsg").textContent="🔒 Odpověď zamčena – čekáme na ostatní…";
+  if(MP.role==="host")hostAns("host",i);else send(MP.conn,{t:"ans",i:MP.cur.i,idx:i});
+}
+function renderLb(res){
+  $("mplb").classList.remove("hide");
+  $("mplb").innerHTML=res.map((r,i)=>{const pf=prof(r.id);return `<div class="lr clk ${r.id===MP.myId?"me":""}" title="${esc(pf&&pf.b?pf.b:"")}"><span class="rk">${i+1}.</span>${pic(pf,r.name)}<span class="nm">${esc(r.name)} ${pf?badge(pf.g):""}</span><span class="gn">${r.gain?"+"+r.gain:""}</span><span class="sc">${r.score}</span></div>`}).join("");
+  document.querySelectorAll("#mplb .lr").forEach((el,i)=>el.onclick=()=>viewProf(prof(res[i].id),res[i].name));
+}
+function mpShowRev(m){
+  clearInterval(MP.iv);clearInterval(MP.cd);$("mpsec").textContent="0";$("mpt").style.width="0";
+  document.querySelectorAll("#mpopts .opt").forEach((b,k)=>{
+    b.disabled=true;b.classList.remove("sel","dim");
+    if(k===m.ci)b.classList.add("ok");else if(k===MP.picked)b.classList.add("bad");else b.classList.add("dim");
+  });
+  $("mpcv").className="cov";$("mpcv").innerHTML=m.art?`<img src="${esc(m.art)}" alt="Obal alba">`:"🎵";
+  $("mpttl").textContent=m.title;$("mpsub").textContent=m.artist;
+  const me=m.res.find(r=>r.id===MP.myId);
+  $("mpmsg").innerHTML=!me?"":me.ok?`✅ Správně! <b>+${me.gain}</b> bodů`:MP.picked>=0?"❌ Špatná odpověď":"⏱ Nestihl/a jsi odpovědět";
+  if(me){if(me.ok)sfx.ok();else if(MP.picked>=0)sfx.bad()}
+  renderLb(m.res);
+  $("mpnx").classList.remove("hide");$("mpskip").classList.toggle("hide",MP.role!=="host");
+  let s=m.wait;const upd=()=>$("mpcd").textContent=(m.last?"Výsledky za ":"Další kolo za ")+s+" s";
+  upd();MP.cd=setInterval(()=>{s=Math.max(0,s-1);upd()},1000);
+}
+function mpShowEnd(m){
+  MP.endInfo=m;clearInterval(MP.iv);clearInterval(MP.cd);stop();setView("mpend");document.body.classList.add("fin");
+  const t=m.rank;
+  const T3=i=>{const r=t[i],pf=prof(r.id);return `<div class="pcol p${i+1} clk" data-i="${i}">${i===0?'<div class="cr">👑</div>':""}${pic(pf,r.name,true)}<div class="nm">${esc(r.name)}</div>${pf?badge(pf.g):""}<div class="sc">${r.score} b.</div><div class="bl" style="animation-delay:${(2-i)*.35}s">${i+1}</div></div>`};
+  $("pod").innerHTML=[1,0,2].filter(i=>t[i]).map(T3).join("");
+  $("mprest").innerHTML=t.slice(3).map((r,i)=>{const pf=prof(r.id);return `<div class="lr clk ${r.id===MP.myId?"me":""}" data-i="${i+3}"><span class="rk">${i+4}.</span>${pic(pf,r.name)}<span class="nm">${esc(r.name)} ${pf?badge(pf.g):""}</span><span class="sc">${r.score}</span></div>`}).join("");
+  document.querySelectorAll("#pod .pcol,#mprest .lr").forEach(el=>el.onclick=()=>{const r=t[+el.dataset.i];viewProf(prof(r.id),r.name)});
+  const h=MP.role==="host";$("mpagain").classList.toggle("hide",!h);$("mpwait2").classList.toggle("hide",h);
+  confetti();sfx.fanfare();
+}
+/* ---------- ovládání ---------- */
+function copyCode(){
+  const c=MP.code,ok=()=>toast("Kód "+c+" zkopírován 📋");
+  const fb=()=>{const t=document.createElement("textarea");t.value=c;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){toast("Kód lobby: "+c)}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(ok,fb);else fb();
+}
+$("lcopy").onclick=copyCode;$("mhost").onclick=mpHost;$("mjoin").onclick=mpJoin;
+$("jcode").onkeydown=e=>{if(e.key==="Enter")mpJoin()};
+$("lstart").onclick=hostStart;$("lleave").onclick=leaveToMenu;$("mpexit").onclick=leaveToMenu;
+$("mpagain").onclick=hostAgain;$("mpskip").onclick=hostNext;
+$("mpplay").onclick=()=>{audio.play().catch(()=>{});$("mpplay").classList.add("hide")};
+addEventListener("keydown",e=>{
+  if($("mpgame").classList.contains("hide")||document.querySelector("dialog[open]")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.key.length!==1)return;
+  const k="1234".indexOf(e.key),j="abcd".indexOf(e.key.toLowerCase());
+  if(k>=0)mpAnswer(k);else if(j>=0)mpAnswer(j);
+});
+addEventListener("beforeunload",()=>{try{MP.peer&&MP.peer.destroy()}catch(e){}});
+/* ---------- vlastní výběr (iTunes vyhledávač) ---------- */
+const hasSong=(a,t)=>SONGS.some(s=>s.k===a+"|"+t);
+function addCustom(x){
+  const s={a:x.artistName,t:x.trackName,c:"x",k:x.artistName+"|"+x.trackName};
+  if(hasSong(s.a,s.t)){toast("Tahle skladba už v nabídce je.");return}
+  if(!GN.x)GN.x={n:"Vlastní výběr",ex:"Skladby, které sis přidal/a přes vyhledávač."};
+  SONGS.push(s);CFG.g.add("x");
+  META[s.k]={art:(x.artworkUrl100||"").replace("100x100bb","600x600bb")||undefined,prev:x.previewUrl||undefined};
+  toast("➕ Přidáno do Vlastního výběru: "+s.a+" – "+s.t);sfx.click();renderMenu();
+}
+function removeCustom(k){
+  const i=SONGS.findIndex(s=>s.k===k);if(i>=0)SONGS.splice(i,1);
+  if(!SONGS.some(s=>s.c==="x")){delete GN.x;CFG.g.delete("x");if(!CFG.g.size)["p","h","e","r"].forEach(g=>CFG.g.add(g))}
+  renderMenu();
+}
+function renderCust(){
+  const c=SONGS.filter(s=>s.c==="x");
+  $("cust").innerHTML=c.map(s=>`<span class="cc"><img src="${META[s.k]&&META[s.k].art?th(META[s.k].art):BLANK}" alt=""><span>${esc(s.t)} <small style="color:var(--mut)">${esc(s.a)}</small></span><button data-k="${esc(s.k)}" title="Odebrat">✕</button></span>`).join("");
+  document.querySelectorAll("#cust button").forEach(b=>b.onclick=()=>removeCustom(b.dataset.k));
+}
+let qT=null;
+$("q").oninput=()=>{clearTimeout(qT);const v=$("q").value.trim();if(v.length<2){$("sres").classList.add("hide");return}qT=setTimeout(()=>doSearch(v),420)};
+async function doSearch(v){
+  const box=$("sres");box.classList.remove("hide");box.innerHTML='<div class="sr sm">Hledám…</div>';
+  try{
+    const d=await jsonp("https://itunes.apple.com/search?media=music&entity=song&limit=10&term="+encodeURIComponent(v));
+    if($("q").value.trim()!==v)return;
+    const rs=(d.results||[]).filter(x=>x.trackName&&x.artistName);
+    box.innerHTML=rs.length?rs.map((x,i)=>{const has=hasSong(x.artistName,x.trackName);
+      return `<div class="sr"><img src="${esc(x.artworkUrl60||"")}" alt=""><div class="st"><b>${esc(x.trackName)}</b><small>${esc(x.artistName)}</small></div><button class="prim" data-i="${i}" ${has?"disabled":""}>${has?"✓ V nabídce":"+ Přidat"}</button></div>`}).join(""):'<div class="sr sm">Nic nenalezeno.</div>';
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{addCustom(rs[+b.dataset.i]);b.disabled=true;b.textContent="✓ Přidáno"});
+  }catch(e){box.innerHTML='<div class="sr sm">Vyhledávání se nezdařilo – zkontroluj připojení.</div>'}
+}
+/* ---------- SFX (Web Audio API, bez souborů) ---------- */
+let ac=null,sfxOn=true;
+const sfxVol=()=>muted?0:Math.max(.2,vol)*.3;
+function actx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==="suspended")ac.resume();return ac}
+function tone(f,t0,d,type,g,f2){
+  if(!sfxOn||sfxVol()<=0)return;const a=actx();if(!a)return;
+  const o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+t0,v=Math.max(sfxVol()*(g||1),.0002);
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+.015);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+d+.05);
+}
+const sfx={
+  click(){tone(520,0,.09,"triangle",.9,900)},
+  card(){[880,1175,1568,2093].forEach((f,i)=>tone(f,i*.07,.22,"sine",.7))},
+  ok(){tone(660,0,.12,"sine");tone(990,.1,.22,"sine")},
+  bad(){tone(190,0,.28,"sawtooth",.5,100)},
+  whoosh(){
+    if(!sfxOn||sfxVol()<=0)return;const a=actx();if(!a)return;
+    const L=a.sampleRate*.4|0,buf=a.createBuffer(1,L,a.sampleRate),dt=buf.getChannelData(0);
+    for(let i=0;i<L;i++)dt[i]=(Math.random()*2-1)*(1-i/L);
+    const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;
+    s.buffer=buf;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(3400,t+.32);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(sfxVol()*1.3,.0002),t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
+    s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+  },
+  fanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.4,"triangle",1));[523.25,659.25,783.99,1046.5,1318.5].forEach(f=>tone(f,.62,1.4,"triangle",.45))}
+};
+$("sfxb").onclick=()=>{sfxOn=!sfxOn;$("sfxb").textContent=sfxOn?"🔔 SFX On":"🔕 SFX Off";if(sfxOn)sfx.click()};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sz,.gc,.md,.chip"))sfx.click()});
+$("wcb").onclick=wildcard;
+/* ---------- export výsledku jako PNG (canvas) ---------- */
+const fmtDate=()=>new Date().toLocaleDateString("cs-CZ");
+const loadImg=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;setTimeout(()=>res(null),6000)});
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function fit(x,t,maxW,size,wt){
+  while(size>24){x.font=`${wt} ${size}px system-ui,"Segoe UI",sans-serif`;if(x.measureText(t).width<=maxW)break;size-=2}
+  x.font=`${wt} ${size}px system-ui,"Segoe UI",sans-serif`;
+  if(x.measureText(t).width>maxW){while(t.length>3&&x.measureText(t+"…").width>maxW)t=t.slice(0,-1);t+="…"}
+  return t;
+}
+function txt(x,t,px,py,size,color,wt,maxW){x.fillStyle=color;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(fit(x,String(t),maxW||940,size,wt||"800"),px,py)}
+function drawBg(x){
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#2b1568");g.addColorStop(.55,"#0a0912");g.addColorStop(1,"#0b5a5a");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  [[120,160,460,"#a06bff66"],[990,1180,480,"#27e0d055"],[930,250,300,"#ffc83d33"]].forEach(([a,b,r,c])=>{const q=x.createRadialGradient(a,b,0,a,b,r);q.addColorStop(0,c);q.addColorStop(1,"#0000");x.fillStyle=q;x.fillRect(0,0,1080,1350)});
+}
+function titleGrad(x){const g=x.createLinearGradient(260,0,820,0);g.addColorStop(0,"#ffe29a");g.addColorStop(.5,"#f6c453");g.addColorStop(1,"#c78a1d");return g}
+function crown(x){x.font="64px system-ui";x.textAlign="center";x.fillStyle="#fff";x.fillText("👑",540,78)}
+function drawClassic(x,img){
+  const st=PROF||stats(),s=W.s;drawBg(x);
+  crown(x);txt(x,"BANGER ROYAL",540,140,74,titleGrad(x),"900");
+  txt(x,`${fmtDate()} · turnaj ${R[0].length*2} písní${ME?" · "+ME.n:""}`,540,168,30,"#9b96b8","600");
+  txt(x,"MOJE VÍTĚZNÁ SKLADBA",540,242,30,"#ffc83d","800");
+  const cx=260,cy=272,cs=560;
+  x.save();rr(x,cx,cy,cs,cs,36);x.clip();
+  if(img)x.drawImage(img,cx,cy,cs,cs);
+  else{const q=x.createLinearGradient(cx,cy,cx+cs,cy+cs);q.addColorStop(0,"#3b2a7a");q.addColorStop(1,"#0f5c63");x.fillStyle=q;x.fillRect(cx,cy,cs,cs);x.font="200px system-ui";x.textAlign="center";x.fillStyle="#fff";x.fillText("🏆",540,cy+cs/2+70)}
+  x.restore();rr(x,cx,cy,cs,cs,36);x.lineWidth=6;x.strokeStyle="#ffc83d";x.stroke();
+  x.font="110px system-ui";x.textAlign="center";x.fillText("👑",cx+cs-10,cy+30);
+  txt(x,s.t,540,922,64,"#ffffff","900");
+  txt(x,s.a,540,978,40,"#c9c3e6","600");
+  const boxes=[["DOMINANTNÍ ŽÁNR",st.g.pct+" %",st.g.name],["OBLÍBENÝ INTERPRET",st.a.name,st.a.n+" vyhraných duelů"],["ZABIJÁK FAVORITŮ",st.k?st.k.s.t:"—",st.k?st.k.s.a:""]];
+  boxes.forEach((b,i)=>{
+    const bx=70+i*320,by=1040;
+    rr(x,bx,by,300,200,24);x.fillStyle="#ffffff12";x.fill();x.lineWidth=2;x.strokeStyle="#ffffff2a";x.stroke();
+    txt(x,b[0],bx+150,by+46,21,"#ffc83d","800",270);txt(x,b[1],bx+150,by+112,44,"#ffffff","900",270);txt(x,b[2],bx+150,by+158,24,"#9b96b8","600",270);
+  });
+  txt(x,"Zahraj si vlastní turnaj v Banger Royal 👑",540,1300,28,"#9b96b8","600");
+}
+function drawMP(x){
+  const E=MP.endInfo||{rank:[],n:0,g:[]},t=E.rank;drawBg(x);
+  crown(x);txt(x,"BANGER ROYAL",540,140,74,titleGrad(x),"900");
+  txt(x,`Guess the Song · ${fmtDate()} · ${E.n} kol · ${t.length} ${t.length===1?"hráč":t.length<5?"hráči":"hráčů"}`,540,168,30,"#9b96b8","600");
+  if(E.g&&E.g.length)txt(x,E.g.join(" · "),540,212,26,"#c9c3e6","600");
+  const base=900,H={0:360,1:260,2:190},C={0:540,1:230,2:850},col={0:["#ffc83d","#ff9d3d"],1:["#eef1ff","#9aa3c7"],2:["#e8aa70","#a8662d"]};
+  [1,0,2].forEach(i=>{
+    if(!t[i])return;const h=H[i],cx=C[i],g=x.createLinearGradient(0,base-h,0,base);g.addColorStop(0,col[i][0]);g.addColorStop(1,col[i][1]);
+    rr(x,cx-145,base-h,290,h,24);x.fillStyle=g;x.fill();
+    x.font="900 96px system-ui";x.textAlign="center";x.fillStyle="#0a0912";x.fillText(String(i+1),cx,base-h+112);
+    txt(x,t[i].name,cx,base-h-62,44,"#ffffff","900",280);txt(x,t[i].score+" b.",cx,base-h-18,34,"#c9c3e6","700",280);
+    if(i===0){x.font="100px system-ui";x.fillStyle="#fff";x.fillText("👑",cx,base-h-110)}
+  });
+  t.slice(3,8).forEach((r,i)=>txt(x,`${i+4}. ${r.name} — ${r.score} b.`,540,1000+i*56,34,"#c9c3e6","600",900));
+  txt(x,"Zahraj si vlastní hru v Banger Royal 👑",540,1310,28,"#9b96b8","600");
+}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function shareImage(kind){
+  if(kind==="classic"&&!W)return;
+  toast("Generuji obrázek…");
+  const cover=kind==="classic"?(META[W.s.k]&&META[W.s.k].art):"",img=cover?await loadImg(cover):null;
+  for(const use of img?[img,null]:[null]){
+    const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");
+    try{
+      kind==="classic"?drawClassic(x,use):drawMP(x);
+      const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("taint")),"image/png"));
+      download(blob,kind==="classic"?"banger-royal-vysledek.png":"banger-royal-guess-the-song.png");
+      toast(cover&&!use?"Obrázek stažen (obal alba nešlo vložit kvůli CORS).":"📸 Obrázek stažen.");return;
+    }catch(e){}
+  }
+  toast("Obrázek se nepodařilo vytvořit.");
+}
+$("shw").onclick=()=>shareImage("classic");$("mpshare").onclick=()=>shareImage("mp");
+/* ================= PROFIL & PŘÁTELÉ (localStorage + PeerJS, bez serveru) ================= */
+const LS={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const genId=()=>Array.from({length:8},()=>CODE_AL[Math.random()*CODE_AL.length|0]).join("");
+const FG=["p","h","e","r"];
+const OKURL=u=>typeof u==="string"&&u.length<400&&/^https:\/\/[a-z0-9.-]+\.(mzstatic|apple)\.com\//i.test(u);   // jen iTunes / Apple CDN
+function cleanProf(o){
+  if(!o||typeof o!=="object")return null;
+  const t=(v,n)=>typeof v==="string"?v.replace(/[\u0000-\u001f]/g,"").trim().slice(0,n):"";
+  const i=t(o.i,24);if(!/^[A-Za-z0-9]{4,24}$/.test(i))return null;
+  const n=t(o.n,16);if(!n)return null;
+  let s=null;
+  if(o.s&&typeof o.s==="object"&&t(o.s.t,80)&&t(o.s.a,80))s={a:t(o.s.a,80),t:t(o.s.t,80),u:OKURL(o.s.u)?o.s.u:"",p:OKURL(o.s.p)?o.s.p:""};
+  return{i,n,b:t(o.b,120),g:FG.includes(o.g)?o.g:"",s};
+}
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))};
+const encProf=p=>"BR1."+b64e(JSON.stringify(p));
+function decProf(c){c=String(c||"").trim();if(!c.startsWith("BR1."))return null;try{return cleanProf(JSON.parse(b64d(c.slice(4))))}catch(e){return null}}
+let FID=LS.g("br_fid",null);if(typeof FID!=="string"||!/^[A-Z0-9]{8}$/.test(FID)){FID=genId();LS.s("br_fid",FID)}
+let ME=cleanProf(LS.g("br_profile",null)),FR=(LS.g("br_friends",[])||[]).map(cleanProf).filter(Boolean);
+if(ME&&ME.i!==FID){ME.i=FID}
+const fpid=i=>"banger-"+i.toLowerCase();
+const thumb=u=>u.replace("600x600bb","120x120bb");
+const prof=id=>(MP.profs||{})[id]||null;
+const badge=g=>g&&GN[g]?`<span class="bdg g-${g}">${esc(GN[g].n)}</span>`:"";
+const pic=(pf,name,big)=>pf&&pf.s&&pf.s.u?`<img class="av${big?" big":""}" src="${esc(thumb(pf.s.u))}" alt="">`:(big?avatar(name).replace('class="av"','class="av big"'):avatar(name));
+const fpic=f=>f.s&&f.s.u?`<img class="pic" src="${esc(thumb(f.s.u))}" alt="">`:`<div class="pic">${esc((f.n[0]||"?").toUpperCase())}</div>`;
+function updHead(){
+  $("prtxt").textContent=ME?ME.n:"Vytvořit profil";
+  $("prpic").innerHTML=ME&&ME.s&&ME.s.u?`<img src="${esc(thumb(ME.s.u))}" alt="">`:ME?esc(ME.n[0].toUpperCase()):"👤";
+  $("frc").textContent=FR.length?"("+FR.length+")":"";
+  if(ME&&!$("nick").value)$("nick").value=ME.n;
+}
+function copyText(t,msg){
+  const ok=()=>toast(msg),fb=()=>{const e=document.createElement("textarea");e.value=t;document.body.appendChild(e);e.select();try{document.execCommand("copy");ok()}catch(x){toast("Zkopíruj ručně: "+t.slice(0,40)+"…")}e.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+function anthem(url,btn){
+  if(!url)return;
+  if(MP.state==="round"){toast("Počkej na konec kola – právě hraje hádanka.");return}
+  if(playing==="anthem"&&btn.dataset.on==="1"){stop();return}
+  stop();playing="anthem";audio.src=url;audio.onended=stop;audio.play().catch(stop);
+  btn.textContent="⏸ Zastavit";btn.dataset.on="1";
+}
+async function itSearch(v,box,label,pick,inp){
+  box.classList.remove("hide");box.innerHTML='<div class="sr sm">Hledám…</div>';
+  try{
+    const d=await jsonp("https://itunes.apple.com/search?media=music&entity=song&limit=8&term="+encodeURIComponent(v));
+    if(inp.value.trim()!==v)return;
+    const rs=(d.results||[]).filter(x=>x.trackName&&x.artistName);
+    box.innerHTML=rs.length?rs.map((x,i)=>`<div class="sr"><img src="${esc(x.artworkUrl60||"")}" alt=""><div class="st"><b>${esc(x.trackName)}</b><small>${esc(x.artistName)}</small></div><button class="prim" data-i="${i}">${label}</button></div>`).join(""):'<div class="sr sm">Nic nenalezeno.</div>';
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(rs[+b.dataset.i]));
+  }catch(e){box.innerHTML='<div class="sr sm">Vyhledávání se nezdařilo – zkontroluj připojení.</div>'}
+}
+/* --- editace profilu --- */
+let DR=null,pqT=null;
+function openProfile(){
+  DR=ME?{...ME,s:ME.s?{...ME.s}:null}:{i:FID,n:$("nick").value.trim().slice(0,16),b:"",g:"",s:null};
+  $("pnick").value=DR.n;$("pbio").value=DR.b;$("pbc").textContent=DR.b.length+"/120";
+  $("pq").value="";$("psres").classList.add("hide");renderDraft();$("pdlg").showModal();
+}
+function renderDraft(){
+  $("pgen").innerHTML=FG.map(k=>`<button class="chip g-${k} ${DR.g===k?"on":""}" data-g="${k}">${esc(GN[k].n)}</button>`).join("");
+  $("pgen").querySelectorAll("button").forEach(b=>b.onclick=()=>{DR.g=DR.g===b.dataset.g?"":b.dataset.g;renderDraft()});
+  const s=DR.s;
+  $("psel").innerHTML=s?`<div class="fcard"><img class="pic" src="${esc(s.u?thumb(s.u):BLANK)}" alt=""><div class="fi"><b>${esc(s.t)}</b><p>${esc(s.a)}</p><div class="fb">${s.p?'<button class="anth" id="pprev" data-l="▶ Ukázka">▶ Ukázka</button>':""}<button id="prem">✕ Odebrat</button></div></div></div>`:'<p class="sm">Zatím nevybráno – najdi svůj nejoblíbenější song.</p>';
+  if(s){if($("pprev"))$("pprev").onclick=e=>anthem(s.p,e.currentTarget);$("prem").onclick=()=>{DR.s=null;stop();renderDraft()}}
+}
+$("pbio").oninput=()=>{$("pbc").textContent=$("pbio").value.length+"/120"};
+$("pq").oninput=()=>{clearTimeout(pqT);const v=$("pq").value.trim();if(v.length<2){$("psres").classList.add("hide");return}
+  pqT=setTimeout(()=>itSearch(v,$("psres"),"Vybrat",x=>{
+    DR.s={a:x.artistName.slice(0,80),t:x.trackName.slice(0,80),u:(x.artworkUrl100||"").replace("100x100bb","600x600bb"),p:x.previewUrl||""};
+    $("psres").classList.add("hide");$("pq").value="";renderDraft();sfx.click();
+  },$("pq")),420)};
+$("psave").onclick=()=>{
+  const n=$("pnick").value.trim().slice(0,16);if(!n){toast("Zadej přezdívku.");$("pnick").focus();return}
+  DR.n=n;DR.b=$("pbio").value.trim().slice(0,120);DR.i=FID;
+  const c=cleanProf(DR);ME=c;LS.s("br_profile",c);$("nick").value=c.n;updHead();fpStart();stop();$("pdlg").close();toast("👑 Profil uložen.");sfx.card();
+};
+/* --- zobrazení cizího profilu --- */
+function viewProf(pf,name){
+  const b=$("vbody");
+  b.innerHTML=!pf?`<div class="dh"><b>${esc(name)}</b><button id="vcl">✕</button></div><p class="sm">Tento hráč nemá vytvořený profil.</p>`
+  :`<div class="dh"><b>👑 Profil hráče</b><button id="vcl">✕</button></div><div style="text-align:center">
+   ${pf.s&&pf.s.u?`<img class="vpic" src="${esc(pf.s.u)}" alt="Profilovka">`:`<div class="vpic">${esc((name[0]||"?").toUpperCase())}</div>`}
+   <h2 style="margin:12px 0 6px">${esc(name)}</h2>${badge(pf.g)}<p class="sm" style="margin:12px 0">${esc(pf.b)||"<i>Bez bia</i>"}</p>
+   ${pf.s?`<div class="fcard" style="text-align:left"><div class="fi"><small style="color:var(--gold);letter-spacing:1px">SIGNATURE BANGER</small><br><b>${esc(pf.s.t)}</b><p>${esc(pf.s.a)}</p>${pf.s.p?'<button class="anth" id="vpl" data-l="▶ Přehrát anthem">▶ Přehrát anthem</button>':""}</div></div>`:""}
+   ${pf.i!==FID&&!FR.some(f=>f.i===pf.i)?'<div style="margin-top:12px"><button id="vadd" class="prim">➕ Přidat do přátel</button></div>':""}</div>`;
+  $("vcl").onclick=()=>$("vdlg").close();
+  if($("vpl"))$("vpl").onclick=e=>anthem(pf.s.p,e.currentTarget);
+  if($("vadd"))$("vadd").onclick=()=>{FR.push(pf);LS.s("br_friends",FR);updHead();toast("➕ "+pf.n+" přidán/a mezi přátele.");$("vdlg").close()};
+  $("vdlg").showModal();
+}
+/* --- přátelé --- */
+function renderFriends(){
+  $("fid").textContent=FID.slice(0,4)+"-"+FID.slice(4);
+  $("flist").innerHTML=FR.length?FR.map((f,i)=>`<div class="fcard">${fpic(f)}<div class="fi"><b>${esc(f.n)}</b> ${badge(f.g)}<p>${esc(f.b)||"<i>Bez bia</i>"}${f.s?`<br>🎵 ${esc(f.s.t)} – ${esc(f.s.a)}`:""}</p><div class="fb">${f.s&&f.s.p?`<button class="anth" data-l="▶ Přehrát jeho anthem" data-a="${i}">▶ Přehrát jeho anthem</button>`:""}<button data-inv="${i}">📨 Pozvat do hry</button><button data-del="${i}" title="Odebrat z přátel">🗑</button></div></div></div>`).join(""):'<p class="sm" style="margin-top:12px">Zatím žádní přátelé – vlož kód kamaráda.</p>';
+  $("flist").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>anthem(FR[+b.dataset.a].s.p,b));
+  $("flist").querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>inviteFriend(FR[+b.dataset.inv]));
+  $("flist").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{FR.splice(+b.dataset.del,1);LS.s("br_friends",FR);updHead();renderFriends()});
+}
+$("fadd").onclick=()=>{
+  const f=decProf($("fcode").value);
+  if(!f)return toast("Neplatný profilový kód.");
+  if(f.i===FID)return toast("To je tvůj vlastní kód 🙂");
+  const k=FR.findIndex(x=>x.i===f.i);
+  if(k>=0){FR[k]=f;toast("Profil kamaráda aktualizován.")}
+  else{if(FR.length>=50)return toast("Maximum je 50 přátel.");FR.push(f);toast("➕ "+f.n+" přidán/a mezi přátele.");sfx.card()}
+  LS.s("br_friends",FR);$("fcode").value="";updHead();renderFriends();
+};
+$("fcopy").onclick=()=>{if(!ME){toast("Nejdřív si vytvoř profil – kód obsahuje tvoje jméno a Signature Banger.");$("fdlg").close();openProfile();return}copyText(encProf(ME),"📋 Profilový kód zkopírován – pošli ho kamarádovi.")};
+/* --- pozvánky přes PeerJS (trvalé Friend ID = peer „banger-<ID>“) --- */
+let FP=null,invCode=null,invT=null;
+function fpStart(){
+  if(typeof Peer==="undefined"||FP)return;
+  const p=new Peer(fpid(FID),PEER_OPTS);FP=p;
+  p.on("connection",c=>c.on("data",m=>{
+    if(!m||m.t!=="invite"||typeof m.code!=="string"||!/^SONG-[A-Z0-9]{4}$/.test(m.code))return;
+    const f=cleanProf(m.from);
+    if(f){const k=FR.findIndex(x=>x.i===f.i);if(k>=0){FR[k]=f;LS.s("br_friends",FR)}}
+    showInvite(f?f.n:"Kamarád",m.code);
+  }));
+  p.on("error",e=>{if(e.type==="unavailable-id"){try{p.destroy()}catch(x){}FP=null}});   // jiná záložka už Friend ID poslouchá
+}
+function inviteFriend(f){
+  if(!MP.code||MP.state!=="lobby")return toast("Nejdřív založ lobby (Multiplayer → Založit lobby) a pak kamaráda pozvi.");
+  if(typeof Peer==="undefined")return toast("Knihovna PeerJS se nenačetla.");
+  const p=new Peer(undefined,PEER_OPTS);let done=false;const kill=()=>{try{p.destroy()}catch(e){}};
+  p.on("open",()=>{const c=p.connect(fpid(f.i),{reliable:true,serialization:"json"});
+    c.on("open",()=>{c.send({t:"invite",code:MP.code,from:ME||{i:FID,n:($("nick").value.trim()||"Hráč").slice(0,16)}});done=true;toast("📨 Pozvánka odeslána: "+f.n);setTimeout(kill,1500)})});
+  p.on("error",e=>{if(done)return;toast(e.type==="peer-unavailable"?f.n+" je právě offline (nemá otevřenou aplikaci).":peerErr(e,"invite"));kill()});
+  setTimeout(()=>{if(!done)kill()},12000);
+}
+const hideInv=()=>{$("inv").classList.add("hide");invCode=null};
+function showInvite(name,code){invCode=code;$("invt").innerHTML=`👑 <b>${esc(name)}</b> tě zve do lobby <b>${esc(code)}</b>`;$("inv").classList.remove("hide");sfx.card();clearTimeout(invT);invT=setTimeout(hideInv,90000)}
+function acceptInvite(code){
+  if((MP.role||!$("game").classList.contains("hide"))&&!confirm("Opustit aktuální hru a připojit se do lobby "+code+"?"))return;
+  if(MP.role)mpLeave();
+  MODE="mp";goMenu();
+  if(!$("nick").value.trim())$("nick").value=ME?ME.n:"Hráč";
+  $("jcode").value=code;mpJoin();
+}
+$("invok").onclick=()=>{const c=invCode;hideInv();if(c)acceptInvite(c)};$("invno").onclick=hideInv;
+$("prb").onclick=openProfile;$("pclose").onclick=()=>$("pdlg").close();
+$("frb").onclick=()=>{renderFriends();$("fdlg").showModal()};$("fclose").onclick=()=>$("fdlg").close();
+["pdlg","fdlg","vdlg"].forEach(id=>$(id).addEventListener("close",()=>{if(playing==="anthem")stop()}));
+$("go").onclick=start;
+$("again").onclick=start;
+$("tomenu").onclick=goMenu;
+$("rs").onclick=()=>{
+  if(MP.role){if(!confirm("Opustit multiplayer a vrátit se do menu?"))return;leaveToMenu();return}
+  if(!$("game").classList.contains("hide")&&!confirm("Opustit rozehraný turnaj a vrátit se do menu?"))return;
+  goMenu();
+};
+applyVol();renderMenu();setView("menu");updHead();fpStart();
+</script>
+</body>
+</html>
